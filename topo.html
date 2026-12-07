@@ -242,7 +242,8 @@ const SETS={
  {id:'we_water',naam:'Wateren en gebergten',uitleg:'Vlieg naar de zee, rivier of het gebergte.',cats:['water','berg']},
  {id:'we_gebieden',naam:'Gebieden',uitleg:'Vlieg naar het gebied.',cats:['gebied'],namen:true},
  {id:'we_gemengd',naam:'Alles door elkaar',uitleg:'Alles van de toets door elkaar. Let goed op de vraag!',cats:['land','stad','plaats','water','gebied','berg']},
- {id:'we_plus',naam:'Plus TOPO',uitleg:'De extra plaatsen en gebieden.',cats:['plus'],namen:true}
+ {id:'we_plus',naam:'Plus TOPO',uitleg:'De extra plaatsen en gebieden.',cats:['plus'],namen:true},
+ {id:'we_gemengd_plus',naam:'Alles door elkaar + Plus TOPO',uitleg:'De hele toets én de extra plaatsen door elkaar. Let goed op de vraag!',cats:['land','stad','plaats','water','gebied','berg','plus']}
   ]}
 };
 const SET=(()=>{const h=location.hash.slice(1);if(SETS[h])return h;try{const v=localStorage.getItem('topo-set');if(SETS[v])return v}catch(e){}return 'we'})();
