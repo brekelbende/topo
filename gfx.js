@@ -713,14 +713,14 @@ const GFX=(()=>{
     gl.disable(gl.DEPTH_TEST);
     if(eff.vol||eff.cloud)pass('vol',F.vo,q=>bind(q.u.uDep,F.sc.z));
     pass('comb',F.co,q=>{bind(q.u.uCol,F.sc.c);bind(q.u.uDep,F.sc.z);bind(q.u.uVol,F.vo.c);q.s('uSpd','uniform1f',heli.spd/60*.3)});
-    if(api.heli3){if(state==='pilot')proef();else heli3()} // op het keuzescherm staat de heli alleen in het kader
+    if(api.heli3){if(state==='pilot'||state==='hangar')proef();else heli3()} // op het keuzescherm staat de heli alleen in het kader
     bind(0,F.co.c);gl.generateMipmap(gl.TEXTURE_2D);
     sctx.clearRect(0,0,RW,RH);
   }
   /* ---------- de heli als 3D-model (heli3d.js): na de bewegingsonscherpte, met eigen diepte ---------- */
   let pvB=null;
   function proef(){ // draaiend voorbeeld in de gekozen kleur, op het keuzescherm: klein beeld tekenen, teruglezen en in het kader zetten
-    const w=170,h=96,W=128,p=$('pPrev'),c0=cur,co=F.co,a=cur.t*.55+.6,d=5.7,mx=heli.x-Math.sin(heli.phi)*.75,my=heli.y+Math.cos(heli.phi)*.75,oud=[hv.rol,hv.neus,hv.gier,hZon,hc,heli.yaw,heli.spd];
+    const w=170,h=96,W=128,p=$(state==='hangar'?'hPrev':'pPrev'),c0=cur,co=F.co,a=cur.t*.55+.6,d=5.7,mx=heli.x-Math.sin(heli.phi)*.75,my=heli.y+Math.cos(heli.phi)*.75,oud=[hv.rol,hv.neus,hv.gier,hZon,hc,heli.yaw,heli.spd];
     if(!F.pv)F.pv=target(w,h,'hdr',true);if(p.width!==W){p.width=W;p.height=h}
     cur={...c0,x:mx-Math.sin(a)*d,y:my+Math.cos(a)*d,h:heli.alt+1.8,fx:Math.sin(a),fy:-Math.cos(a),hz:58,roll:0};hv.rol=hv.neus=hv.gier=0;hZon=1;hc=0;heli.yaw=heli.spd=0;F.co=F.pv;
     const e=v=>Math.sqrt(Math.pow(v/255,2.2)/8);gl.bindFramebuffer(gl.FRAMEBUFFER,F.pv.f);gl.clearColor(e(36),e(21),e(63),1);gl.clear(gl.COLOR_BUFFER_BIT);
@@ -733,7 +733,7 @@ const GFX=(()=>{
   }
   let HE=null,hZon=1;const hv={t:0,v:0,acc:0,rol:0,neus:0,gier:0},hM=new Float32Array(9),hN=new Float32Array(9);
   function heli3(){
-    if(!HE||HE.key!==heliCol||HE.ctx!==vao){if(HE&&HE.ctx===vao){gl.deleteVertexArray(HE.va);gl.deleteBuffer(HE.bf)}const m=heliMesh(heliCol);HE=upload(m);HE.parts=m.parts;HE.key=heliCol;HE.ctx=vao} // nieuwe kleur of nieuwe context
+    if(!HE||HE.key!==heliSleutel()||HE.ctx!==vao){if(HE&&HE.ctx===vao){gl.deleteVertexArray(HE.va);gl.deleteBuffer(HE.bf)}const m=heliBouw();HE=upload(m);HE.parts=m.parts;HE.mast=m.mast;HE.st=m.st;HE.key=heliSleutel();HE.ctx=vao} // nieuwe kleur of nieuwe context
     const dt=clamp(cur.t-hv.t,0,.05),lag=k=>1-Math.exp(-dt*k),gr=ground(heli.x,heli.y),los=clamp((heli.alt-gr-.55)/1.4,0,1); // los = 0 op de grond
     hv.t=cur.t;if(dt>.001){hv.acc+=(clamp((heli.spd-hv.v)/dt,-120,60)-hv.acc)*lag(7);hv.v=heli.spd}
     hv.rol+=(heli.yaw*.27*los-hv.rol)*lag(9);hv.gier+=(heli.yaw*.13*los-hv.gier)*lag(6);
@@ -749,9 +749,10 @@ const GFX=(()=>{
     const draai=(r,st)=>{const C=Math.cos(r),S=Math.sin(r),N=hN;for(let i=0;i<3;i++){const x=st?M[3+i]:M[i],y=st?M[6+i]*.92-M[i]*.39:M[3+i]*.991-M[6+i]*.13,w=st?M[i]*.92+M[6+i]*.39:M[6+i]*.991+M[3+i]*.13;N[i]=x*C+y*S;N[3+i]=y*C-x*S;N[6+i]=w}return N};
     deel('romp',M,0,0,0);
     if(nat){const e=1-(1-heli.fl)*(1-heli.fl),d=.25+.75*e,l=.55+.45*e;for(let i=0;i<9;i++)hN[i]=M[i]*(i>2&&i<6?l:d);deel('drijver',hN,-.74,0,-.38-.09*e);deel('drijver',hN,.74,0,-.38-.09*e)}
-    deel('rotor',draai(heli.rotor,0),0,0,1.28);deel('staart',draai(heli.rotor*1.7,1),.19,-2.6,.80);
+    if(state==='play'&&game&&game.vracht){for(let i=0;i<9;i++)hN[i]=M[i]*(i>5?Math.max(.05,los):1);deel('kabel',hN,0,.1,-.2);deel('krat',M,0,.1,-.28-1.15*los)} // vracht: hangt in de lucht, staat tussen de ski's op de grond
+    const rot=(k,[y,z,s],i)=>{const N=draai(i?1.1-heli.rotor:heli.rotor,0);for(let j=0;j<9;j++)N[j]*=s;deel(k,N,0,y,z)};HE.mast.forEach((m,i)=>rot('rotor',m,i));if(HE.st)deel('staart',draai(heli.rotor*1.7,1),...HE.st);
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.depthMask(false);
-    deel('stschijf',hN,.19,-2.6,.80);deel('schijf',draai(heli.rotor,0),0,0,1.28);
+    if(HE.st)deel('stschijf',hN,...HE.st);HE.mast.forEach((m,i)=>rot('schijf',m,i));
     gl.disable(gl.BLEND);gl.depthMask(true);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(vao);
   }
   function cloudAt(x,y,z){ // zelfde wolk als in de shader, grof, voor de waas over de heli
