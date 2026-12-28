@@ -120,10 +120,10 @@ button.sw:focus-visible{outline:calc(var(--u)*.8) solid #8fe9ff}
 #padN{position:absolute;z-index:5;left:50%;bottom:calc(var(--u)*3);transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--u)*4.4);line-height:1;color:#24153f;background:#7dff8a;border:calc(var(--u)*.7) solid #fff;padding:calc(var(--u)*2.4) calc(var(--u)*4)}#padN.weg{background:#ff5d6d;color:#fff}
 /* Instellingen (beeld): paneel rechts, de wereld blijft links zichtbaar */
 #fx{align-items:flex-end;justify-content:center;padding:calc(var(--u)*4)}
-#fxP{width:calc(var(--u)*158);max-height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2.6);background:rgba(16,8,40,.9);border:calc(var(--u)*.7) solid #6b4fb0;box-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 calc(var(--u)*.6) rgba(0,0,0,.45);padding:calc(var(--u)*3.4);text-align:left}
+#fxP{width:calc(var(--u)*236);max-height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2.6);background:rgba(16,8,40,.9);border:calc(var(--u)*.7) solid #6b4fb0;box-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 calc(var(--u)*.6) rgba(0,0,0,.45);padding:calc(var(--u)*3.4);text-align:left}
 #fxP .top{display:flex;justify-content:space-between;align-items:center}#fxP .h{font-size:calc(var(--u)*7)}
 #fxStat{font-size:calc(var(--u)*3.2);color:#cbbcf0;text-align:right;line-height:1.6}
-#fxL{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(10,auto);gap:calc(var(--u)*1.2) calc(var(--u)*2)}
+#fxL{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-flow:column;grid-template-rows:repeat(9,auto);gap:calc(var(--u)*1.2) calc(var(--u)*2)}
 #fxL button{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*2);font:inherit;font-size:calc(var(--u)*3.4);color:#fff;background:#24153f;border:calc(var(--u)*.5) solid #6b4fb0;padding:0 calc(var(--u)*1.6);height:calc(var(--u)*12.4);cursor:pointer;text-align:left}
 #fxL button i{font-style:normal;flex:none;width:calc(var(--u)*13);text-align:center;font-size:calc(var(--u)*3.2);line-height:calc(var(--u)*7);background:#3a2c5c;color:#cbbcf0}
 #fxL button[aria-pressed="true"]{border-color:#8fe9ff}#fxL button[aria-pressed="true"] i{background:#7dff8a;color:#123a2e}
@@ -260,6 +260,7 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
 <script src="geo.js"></script>
 <script src="geo-ne.js"></script>
 <script src="models.js"></script>
+<script src="leven.js"></script>
 <script src="heli3d.js"></script>
 <script src="gfx.js"></script>
 <script>
@@ -922,7 +923,8 @@ function flyHeli(dt,ctl){
   heli.alt+=(g+heli.agl-heli.alt)*Math.min(1,dt*4.5);heli.alt=Math.max(heli.alt,groundAt(heli.x,heli.y)+.5);
   heli.rotor+=dt*27;
   // camera erachter
-  cam.phi=heli.phi;cam.x=heli.x-fx*CAMD;cam.y=heli.y-fy*CAMD;
+  let d=heli.phi-cam.phi;d=Math.atan2(Math.sin(d),Math.cos(d));cam.phi=GFX.on&&GFX.fx.cam&&Math.abs(d)<.6?cam.phi+d*Math.min(1,dt*7):heli.phi; // camera met gewicht: loopt iets achter in de bocht
+  cam.x=heli.x-Math.sin(cam.phi)*CAMD;cam.y=heli.y+Math.cos(cam.phi)*CAMD;
   const ch=Math.max(heli.alt+CAMUP,groundAt(cam.x,cam.y)+1.6,groundAt(heli.x-fx*CAMD*.5,heli.y-fy*CAMD*.5)+1.2);cam.h+=(ch-cam.h)*Math.min(1,dt*8);
   cam.roll=heli.yaw*.085;cam.hz=74+Math.round((heli.agl-4.5)*1.2);
 }
@@ -1231,12 +1233,13 @@ function fxList(){
   fxSync();
 }
 function fxSync(){FXLIST.forEach(([k])=>{const b=$('fx-'+k),on=GFX.fx[k];b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'AAN':'UIT'})}
-function fxKey(e){ // pijltjes lopen door twee kolommen van 9; daaronder de knoppenrij
+function fxKey(e){ // pijltjes lopen door drie kolommen van 9; daaronder de knoppenrij
   if(e.key==='Escape'){e.preventDefault();return closeFx()}
   if(!e.key.startsWith('Arrow'))return;e.preventDefault();
   const l=[...$('fxL').children],r=[$('fxOn'),$('fxOff'),$('fxOk')],a=document.activeElement,i=l.indexOf(a),j=r.indexOf(a),k=e.key.slice(5);let t;
-  if(i>=0)t=k==='Down'?(i%10===9||i===l.length-1?r[i<10?0:2]:l[i+1]):k==='Up'?(i%10?l[i-1]:r[i<10?0:2]):l[i<10?Math.min(i+10,l.length-1):i-10];
-  else if(j>=0)t=k==='Up'?l[j<2?8:l.length-1]:k==='Down'?l[j<2?0:9]:r[(j+(k==='Right'?1:2))%3];
+  const n=9,m=l.length-1; // drie kolommen van n
+  if(i>=0)t=k==='Down'?(i%n===n-1||i===m?r[Math.min(2,i/n|0)]:l[i+1]):k==='Up'?(i%n?l[i-1]:r[Math.min(2,i/n|0)]):k==='Right'?l[i+n>m?i%n:i+n]:l[i<n?Math.min(m,i+n*2):i-n];
+  else if(j>=0)t=k==='Up'?l[Math.min(m,j*n+n-1)]:k==='Down'?l[j*n]:r[(j+(k==='Right'?1:2))%3];
   (t||l[0]).focus();
 }
 $('mFx').onclick=()=>openFx('menu');$('pFx').onclick=()=>openFx('pause');$('fxOk').onclick=closeFx;
