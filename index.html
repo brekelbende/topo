@@ -800,7 +800,7 @@ function paintHeli(){ // heli van achteren gezien, 64x48, in de gekozen kleur
   R(22,38,20,2,dk);R(30,36,4,9,col);R(31,36,1,9,hl);                               // stabilo + staartvin
   R(35,38,1,6,'#2b2438');                                                          // staartrotor
   R(31,11,2,6,'#3b3350');                                                          // mast
-  const p=$('pPrev').getContext('2d');p.clearRect(0,0,64,48);p.drawImage(heliSpr,0,0);
+  const v=$('pPrev');if(v.width===64){const p=v.getContext('2d');p.clearRect(0,0,64,48);p.drawImage(heliSpr,0,0)} // breder: gfx.js tekent daar het 3D-model
 }
 function buildSprites(){
   sprCap=[0,1,2].map(i=>makeCitySprite(true,i+1));sprTown=[0,1,2].map(i=>makeCitySprite(false,i+11));
@@ -1196,7 +1196,7 @@ function attract(dt,time){ // automatische vlucht achter titel/menu
 
 /* ================= Menu ================= */
 function openPilot(){ // naam + kleur van de heli; onthouden in localStorage
-  state='pilot';if(game){game=null}show('pilot');
+  state='pilot';if(game){game=null}if(!GFX.heli3){const v=$('pPrev');v.width=64;v.height=48;paintHeli()}show('pilot');
   const inp=$('pName'),row=$('pCols');inp.value=pilot;row.innerHTML='';
   COLS.forEach(([n,col])=>{const b=document.createElement('button');b.className='sw';b.style.background=col;b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',col===heliCol);
     b.onclick=b.onfocus=()=>{if(heliCol===col)return;heliCol=col;store.set('kleur',col);paintHeli();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));sfx('blip')};row.appendChild(b)});

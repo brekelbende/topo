@@ -10,7 +10,7 @@ const FXLIST=[ // sleutel, naam, uitleg
   ['wave','GOLVEN','De zee golft, schittert en schuimt langs de kust (wave shader).'],
   ['atmos','AVONDNEVEL','De lucht kleurt de verte: oranje bij de zon, paars ervandaan (atmospheric scattering).'],
   ['cloud','WOLKEN','Echte wolken waar je doorheen kunt vliegen (volumetric clouds).'],
-  ['blur','BEWEGING','Snelle bochten vegen het beeld een beetje uit, zoals in een film (motion blur).'],
+  ['blur','BEWEGING','Hoe harder je vooruit vliegt, hoe meer de randen van het beeld vegen (motion blur).'],
   ['grade','FILMKLEUR','Warme lichten, koele schaduwen en donkere hoeken (color grading).'],
   ['noise','GRONDDETAIL','Berekende ruis geeft akkers, bos en rots fijne vlekjes (procedural noise).'],
   ['normal','RELIËF','Kleine bobbels vangen licht zonder dat de grond echt bobbelt (normal maps).'],
@@ -713,11 +713,24 @@ const GFX=(()=>{
     gl.disable(gl.DEPTH_TEST);
     if(eff.vol||eff.cloud)pass('vol',F.vo,q=>bind(q.u.uDep,F.sc.z));
     pass('comb',F.co,q=>{bind(q.u.uCol,F.sc.c);bind(q.u.uDep,F.sc.z);bind(q.u.uVol,F.vo.c);q.s('uSpd','uniform1f',heli.spd/60*.3)});
-    if(api.heli3)heli3();
+    if(api.heli3){if(state==='pilot')proef();else heli3()} // op het keuzescherm staat de heli alleen in het kader
     bind(0,F.co.c);gl.generateMipmap(gl.TEXTURE_2D);
     sctx.clearRect(0,0,RW,RH);
   }
   /* ---------- de heli als 3D-model (heli3d.js): na de bewegingsonscherpte, met eigen diepte ---------- */
+  let pvB=null;
+  function proef(){ // draaiend voorbeeld in de gekozen kleur, op het keuzescherm: klein beeld tekenen, teruglezen en in het kader zetten
+    const w=170,h=96,W=128,p=$('pPrev'),c0=cur,co=F.co,a=cur.t*.55+.6,d=5.7,mx=heli.x-Math.sin(heli.phi)*.75,my=heli.y+Math.cos(heli.phi)*.75,oud=[hv.rol,hv.neus,hv.gier,hZon,hc,heli.yaw,heli.spd];
+    if(!F.pv)F.pv=target(w,h,'hdr',true);if(p.width!==W){p.width=W;p.height=h}
+    cur={...c0,x:mx-Math.sin(a)*d,y:my+Math.cos(a)*d,h:heli.alt+1.8,fx:Math.sin(a),fy:-Math.cos(a),hz:58,roll:0};hv.rol=hv.neus=hv.gier=0;hZon=1;hc=0;heli.yaw=heli.spd=0;F.co=F.pv;
+    const e=v=>Math.sqrt(Math.pow(v/255,2.2)/8);gl.bindFramebuffer(gl.FRAMEBUFFER,F.pv.f);gl.clearColor(e(36),e(21),e(63),1);gl.clear(gl.COLOR_BUFFER_BIT);
+    heli3();
+    F.co=co;cur=c0;[hv.rol,hv.neus,hv.gier,hZon,hc,heli.yaw,heli.spd]=oud;
+    pvB=pvB||{d:new Uint8Array(w*h*4),i:new ImageData(W,h),t:Uint8Array.from({length:256},(_,i)=>{let c=i*i/65025*8;if(c>.6)c=.6+(1-Math.exp(-(c-.6)/.55))*.4;return Math.pow(c,1/2.2)*255})};
+    gl.bindFramebuffer(gl.FRAMEBUFFER,F.pv.f);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pvB.d);
+    const o=pvB.i.data,x0=(w-W)>>1;for(let y=0;y<h;y++)for(let x=0;x<W;x++){const i=((h-1-y)*w+x+x0)*4,j=(y*W+x)*4;for(let k=0;k<3;k++)o[j+k]=pvB.t[pvB.d[i+k]];o[j+3]=255}
+    p.getContext('2d').putImageData(pvB.i,0,0);
+  }
   let HE=null,hZon=1;const hv={t:0,v:0,acc:0,rol:0,neus:0,gier:0},hM=new Float32Array(9),hN=new Float32Array(9);
   function heli3(){
     if(!HE||HE.key!==heliCol||HE.ctx!==vao){if(HE&&HE.ctx===vao){gl.deleteVertexArray(HE.va);gl.deleteBuffer(HE.bf)}const m=heliMesh(heliCol);HE=upload(m);HE.parts=m.parts;HE.key=heliCol;HE.ctx=vao} // nieuwe kleur of nieuwe context
