@@ -39,6 +39,7 @@ html,body{margin:0;height:100%;background:#07040f;overflow:hidden;overscroll-beh
 body{display:grid;place-items:center;font-family:"Press Start 2P",ui-monospace,Menlo,Consolas,monospace;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 #stage{position:relative;--u:4px;overflow:hidden;background:#000}
 #scr{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+#glc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .layer{position:absolute;inset:0;pointer-events:none}
 [hidden]{display:none!important}
 .sh{text-shadow:calc(var(--u)*.6) calc(var(--u)*.6) 0 #000}
@@ -111,6 +112,24 @@ button.sw:focus-visible{outline:calc(var(--u)*.8) solid #8fe9ff}
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:#07040f;color:#ffd23e;align-items:center;justify-content:center;text-align:center;font-size:5vw;line-height:1.8;padding:8vw}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
 @keyframes ld{from{margin-left:0}to{margin-left:70%}}
+/* Controller: knipperende focusrand (alleen zolang er met een controller gespeeld wordt) en melding */
+#stage.pad :focus{outline:var(--u) solid #ffd23e;outline-offset:calc(var(--u)*.5);box-shadow:0 0 0 calc(var(--u)*2.6) #ff2e88;animation:padf .7s steps(2) infinite}
+#stage.pad #sList :focus{outline-offset:calc(var(--u)*-1);box-shadow:none}
+@keyframes padf{50%{outline-color:#fff}}
+#stage.pad #pName::selection{background:#ff2e88;color:#fff}
+#padN{position:absolute;z-index:5;left:50%;bottom:calc(var(--u)*3);transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--u)*4.4);line-height:1;color:#24153f;background:#7dff8a;border:calc(var(--u)*.7) solid #fff;padding:calc(var(--u)*2.4) calc(var(--u)*4)}#padN.weg{background:#ff5d6d;color:#fff}
+/* Instellingen (beeld): paneel rechts, de wereld blijft links zichtbaar */
+#fx{align-items:flex-end;justify-content:center;padding:calc(var(--u)*4)}
+#fxP{width:calc(var(--u)*158);max-height:100%;display:flex;flex-direction:column;gap:calc(var(--u)*2.6);background:rgba(16,8,40,.9);border:calc(var(--u)*.7) solid #6b4fb0;box-shadow:calc(var(--u)*2) calc(var(--u)*2) 0 calc(var(--u)*.6) rgba(0,0,0,.45);padding:calc(var(--u)*3.4);text-align:left}
+#fxP .top{display:flex;justify-content:space-between;align-items:center}#fxP .h{font-size:calc(var(--u)*7)}
+#fxStat{font-size:calc(var(--u)*3.2);color:#cbbcf0;text-align:right;line-height:1.6}
+#fxL{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(9,auto);gap:calc(var(--u)*1.2) calc(var(--u)*2)}
+#fxL button{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*2);font:inherit;font-size:calc(var(--u)*3.4);color:#fff;background:#24153f;border:calc(var(--u)*.5) solid #6b4fb0;padding:0 calc(var(--u)*1.6);height:calc(var(--u)*12.4);cursor:pointer;text-align:left}
+#fxL button i{font-style:normal;flex:none;width:calc(var(--u)*13);text-align:center;font-size:calc(var(--u)*3.2);line-height:calc(var(--u)*7);background:#3a2c5c;color:#cbbcf0}
+#fxL button[aria-pressed="true"]{border-color:#8fe9ff}#fxL button[aria-pressed="true"] i{background:#7dff8a;color:#123a2e}
+#fxL button:focus-visible,#fxL button:hover{outline:calc(var(--u)*.8) solid #ffd23e}
+#fxD{font-size:calc(var(--u)*3.2);line-height:1.6;color:#8fe9ff;height:calc(var(--u)*17);overflow:hidden}
+#fxP .row{justify-content:space-between}#fxP .row button{font-size:calc(var(--u)*3.8);padding:calc(var(--u)*2.8) calc(var(--u)*3)}
 /* Vliegschool: 2D-kaart links, werkblad/quiz rechts */
 button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
 .medal{display:inline-block;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);margin-left:calc(var(--u)*1.6);vertical-align:middle;background:#ffd23e;border:calc(var(--u)*.6) solid #ff2e88;box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 #000}
@@ -181,7 +200,7 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
 </head>
 <body>
 <div id="stage">
-  <canvas id="scr" width="384" height="216"></canvas>
+  <canvas id="scr" width="384" height="216"></canvas><canvas id="glc" width="384" height="216" hidden></canvas>
   <div class="layer" id="hud" hidden>
     <div id="mission" class="sh"><small id="mWord">VLIEG NAAR</small><b id="mName">…</b></div>
     <div id="stats" class="sh">
@@ -204,11 +223,11 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
   <div class="screen" id="title" hidden style="justify-content:flex-start;padding-top:6%">
     <div class="logo sh">TOPO<br><span>CHOPPER</span></div>
     <div class="tag sh">VLIEG. ZOEK. LAND. ALLEEN DE KAART HELPT JE.</div>
-    <div class="press sh" style="margin-top:auto;margin-bottom:8%">DRUK OP SPATIE OF TIK</div>
+    <div class="press sh" id="tPress" style="margin-top:auto;margin-bottom:8%">DRUK OP SPATIE OF TIK</div>
   </div>
   <div class="screen dim" id="pilot" hidden>
     <div class="h sh">WIE VLIEGT ER?</div>
-    <div><div class="lbl">JE NAAM</div><input id="pName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Je naam"></div>
+    <div><div class="lbl" id="pLbl">JE NAAM</div><input id="pName" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" aria-label="Je naam"></div>
     <div><div class="lbl">KLEUR VAN JE HELI</div><div class="row" id="pCols"></div></div>
     <canvas id="pPrev" width="64" height="48"></canvas>
     <div class="row"><button class="b go" id="pOk">VERDER</button></div>
@@ -219,10 +238,12 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
     <div><div class="lbl">STAND</div><div class="row" id="mModes"></div></div>
     <div><div class="lbl">MOEILIJKHEID</div><div class="row" id="mDiffs"></div></div>
     <div id="levels"></div>
-    <div class="row"><button class="b school" id="mSchool">VLIEGSCHOOL</button><button class="b" id="mPilot">PILOOT</button><button class="b" id="mSound">GELUID: AAN</button><button class="b" id="mFs">VOLLEDIG SCHERM</button></div>
-    <div class="keys">PIJLTJES = VLIEGEN · W/S = HOGER/LAGER · SHIFT = TURBO<br>SPATIE = LANDEN · M = KAART · P = PAUZE · ESC = MENU<span id="kFs"> · F = VOLLEDIG SCHERM</span></div>
+    <div class="row"><button class="b school" id="mSchool">VLIEGSCHOOL</button><button class="b" id="mPilot">PILOOT</button><button class="b" id="mFx">INSTELLINGEN</button><button class="b" id="mSound">GELUID: AAN</button><button class="b" id="mFs">VOLLEDIG SCHERM</button></div>
+    <div class="keys" id="kKey">PIJLTJES = VLIEGEN · W/S = HOGER/LAGER · SHIFT = TURBO<br>SPATIE = LANDEN · M = KAART · P = PAUZE · ESC = MENU<span id="kFs"> · F = VOLLEDIG SCHERM</span></div><div class="keys" id="kPad" hidden></div>
   </div>
-  <div class="screen dim" id="pause" hidden><div class="h sh">PAUZE</div><div class="row"><button class="b go" id="pGo">VERDER</button><button class="b" id="pMenu">MENU</button></div></div>
+  <div class="screen dim" id="pause" hidden><div class="h sh">PAUZE</div><div class="row"><button class="b go" id="pGo">VERDER</button><button class="b" id="pFx">INSTELLINGEN</button><button class="b" id="pMenu">MENU</button></div></div>
+  <div class="screen" id="fx" hidden><div id="fxP"><div class="top"><div class="h sh">INSTELLINGEN</div><div id="fxStat"></div></div><div id="fxL"></div><div id="fxD"></div>
+    <div class="row"><button class="b" id="fxOn">ALLES AAN</button><button class="b" id="fxOff">ALLES UIT</button><button class="b go" id="fxOk">KLAAR</button></div></div></div>
   <div class="screen dim" id="over" hidden></div>
   <div class="screen" id="school" hidden>
     <div id="sTop"><div class="h sh">VLIEGSCHOOL<span id="sSet"></span></div><div id="sHud" class="sh"></div><div id="sBrevet" hidden></div><button class="b" id="sMenu">MENU</button></div>
@@ -232,11 +253,13 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
     <div id="sPanel"></div>
     <div id="sEnd" hidden></div>
   </div>
+  <div id="padN" role="status" hidden></div>
 </div>
 <div id="rotate">DRAAI JE SCHERM<br>↻<br>TOPO CHOPPER SPEEL JE LIGGEND</div>
 <audio id="bgm" loop preload="auto"><source src="airwolf.ogg" type="audio/ogg"><source src="airwolf.m4a" type="audio/mp4"></audio>
 <script src="geo.js"></script>
 <script src="geo-ne.js"></script>
+<script src="gfx.js"></script>
 <script>
 'use strict';
 const RADAR=true; // minikaart als rond radarscherm; false = rechthoekige atlas-minikaart
@@ -614,14 +637,14 @@ function buildWorld(){
   paint(S);
   c.strokeStyle='#00f';c.lineWidth=.45;landP.forEach(p=>c.stroke(p));
   d=c.getImageData(0,0,MW,MH).data;
-  cmap=new Uint32Array(MW*MH);
+  cmap=new Uint32Array(MW*MH);const alb=GFX.wants?new Uint32Array(MW*MH):null; // alb = kleur zonder licht voor gfx.js; alfa: 0 zee, 128 rivier/meer, 255 land
   for(let y=0,i=0;y<MH;y++){
     const hy=y>>1,jok=y>0&&y<MH-1;
     for(let x=0;x<MW;x++,i++){
-      const hx=x>>1,hi=hy*FW+hx,di=i*4,nz=hash(x,y);let col,lit=1;
+      const hx=x>>1,hi=hy*FW+hx,di=i*4,nz=hash(x,y);let col,lit=1,gr=1,wa=255;
       if(d[di]<110){ // zee: dieptetint, lichter bij de kust
-        const t=clamp(inl[hi]*2+(nz-.5)*.06,0,.999);col=PAL.sea[t>.88?4:t>.72?3:t>.5?2:t>.25?1:0];
-      }else if(d[di+1]>100){col=PAL.river}
+        const t=clamp(inl[hi]*2+(nz-.5)*.06,0,.999);col=PAL.sea[t>.88?4:t>.72?3:t>.5?2:t>.25?1:0];wa=0;
+      }else if(d[di+1]>100){col=PAL.river;wa=128}
       else{
         lit=litA[hi];
         const b=hb[hi]+(nz-.5)*.1,v=vv[hi];
@@ -633,16 +656,18 @@ function buildWorld(){
           if(b>.5&&k!==STAD&&k!==VOOR)col=PAL.high[clamp(v*3+(nz-.5)*.9|0,0,2)];
           else{col=landCol(k===255?ZAND:k,x,y,nz,v);if(k===STAD||k===VOOR)lit=1}
         }
-        if(d[di+2]>90&&coast[hi]>.93)lit*=.62; // landsgrens
+        if(d[di+2]>90&&coast[hi]>.93){lit*=.62;gr=.62} // landsgrens
       }
       cmap[i]=rgb(clamp(col[0]*lit,0,255)|0,clamp(col[1]*lit,0,255)|0,clamp(col[2]*lit,0,255)|0);
+      if(alb){if(!wa){const u=(x&1)&&hx<FW-1?1:0,w=(y&1)&&hy<FH-1?FW:0,t=clamp((inl[hi]+inl[hi+u]+inl[hi+w]+inl[hi+u+w])*.5,0,1),k=t<.12?0:t<.38?(t-.12)/.26:t<.61?1+(t-.38)/.23:t<.8?2+(t-.61)/.19:3+(t-.8)/.2,j=Math.min(3,k|0),f=k-j,a=PAL.sea[j],b=PAL.sea[j+1];col=[0,1,2].map(q=>a[q]+(b[q]-a[q])*f)} // zee: diepte vloeiend, zonder trapjes
+        alb[i]=(wa<<24|col[2]*gr<<16|col[1]*gr<<8|col[0]*gr)>>>0}
     }
   }
   // 7) uitvalswegen vanuit elke stad (alleen over land)
   const weg=rgb(PAL.stad[0][0],PAL.stad[0][1],PAL.stad[0][2]);
   for(const ct of cities)for(let k=0;k<5;k++){
     const a=k*1.2566+hash(ct.seed,k)*.9,ca=Math.cos(a),sa=Math.sin(a),px=(ct.x+MG)*S,py=(ct.y+MG)*S;
-    for(let r=2;r<ct.rs*S*1.25;r+=.5){const i=(py+sa*r|0)*MW+(px+ca*r|0);if(d[i*4]>=110&&d[i*4+1]<=100)cmap[i]=weg}
+    for(let r=2;r<ct.rs*S*1.25;r+=.5){const i=(py+sa*r|0)*MW+(px+ca*r|0);if(d[i*4]>=110&&d[i*4+1]<=100){cmap[i]=weg;if(alb)alb[i]=weg}}
   }
   // 8) mip (halve resolutie) voor ver weg: 2x2 gemiddeld en daarna licht vervaagd (1-2-1), zodat akkers en boomkruinen in de verte niet flikkeren
   const m1=new Uint32Array(n),M=0xff00ff,G=0xff00;cmap2=new Uint32Array(n);
@@ -653,8 +678,9 @@ function buildWorld(){
     const a=m1[i],b=m1[i-1],c=m1[i+1],e=m1[i-FW],f=m1[i+FW],g=m1[i-FW-1],h=m1[i-FW+1],k=m1[i+FW-1],l=m1[i+FW+1];
     cmap2[i]=(0xff000000|((a&M)*4+((b&M)+(c&M)+(e&M)+(f&M))*2+(g&M)+(h&M)+(k&M)+(l&M))>>>4&M|((a&G)*4+((b&G)+(c&G)+(e&G)+(f&G))*2+(g&G)+(h&G)+(k&G)+(l&G))>>>4&G)>>>0;
   }
+  GFX.world({hF,hb,lc,coast,inl,mtH,alb});
 }
-function groundAt(x,y){const hx=x+MG|0,hy=y+MG|0;if(x+MG<0||y+MG<0||hx>=FW||hy>=FH)return 0;return hmap[hy*FW+hx]*HSC}
+function groundAt(x,y){if(GFX.on)return GFX.ground(x,y);const hx=x+MG|0,hy=y+MG|0;if(x+MG<0||y+MG<0||hx>=FW||hy>=FH)return 0;return hmap[hy*FW+hx]*HSC}
 
 /* ================= Lucht: Outrun-zonsondergang als panorama ================= */
 const RW=384,RH=216,K=RW/2,PW=RW*4,PH=330,PHZ=220;
@@ -859,12 +885,12 @@ function drawHeli(time){
   const g=groundAt(heli.x,heli.y),cxs=RW/2,hzM=hzc[RW>>1];
   const hy=hzM+(cam.h-heli.alt)*K/CAMD,sy=hzM+(cam.h-g)*K/CAMD;
   // schaduw op de grond
-  if(sy<RH+10){const k=clamp(1-(heli.alt-g)/22,.35,1);sctx.fillStyle='rgba(10,5,30,.42)';sctx.beginPath();sctx.ellipse(cxs,sy,22*k,5*k,0,0,Math.PI*2);sctx.fill()}
+  if(sy<RH+10&&!(GFX.on&&GFX.fx.shadow)){const k=clamp(1-(heli.alt-g)/22,.35,1);sctx.fillStyle='rgba(10,5,30,.42)';sctx.beginPath();sctx.ellipse(cxs,sy,22*k,5*k,0,0,Math.PI*2);sctx.fill()}
   // kringen in het water rond de drijvers (onder de heli getekend)
   sctx.lineWidth=1.5;for(const r of heli.rings){if(r.t<0)continue;const a=r.t/r.d,w=r.r0+a*r.dr;sctx.strokeStyle='rgba(235,248,255,'+(.9*(1-a)).toFixed(2)+')';sctx.beginPath();sctx.ellipse(cxs,sy+5,w,w*.24,0,0,Math.PI*2);sctx.stroke()}
   sctx.save();sctx.translate(cxs,Math.round(hy));sctx.rotate(heli.yaw*.32);
   const bob=Math.sin(time*3)*1.2,pit=heli.spd/TURBO*3;
-  sctx.drawImage(heliSpr,-32,-30+bob-pit);
+  sctx.drawImage(heliSpr,-32,-30+bob-pit);GFX.heli(Math.round(hy),heli.yaw*.32,bob-pit);
   if(heli.fl>0){ // gele drijvers klappen uit onder de ski's: van smal streepje naar volle ponton
     const e=1-(1-heli.fl)*(1-heli.fl),w=Math.round(4+17*e),h=Math.round(1+5*e),y=Math.round(12+bob-pit+2*e)-(h>>1),R=(x,y,w,h,col)=>{sctx.fillStyle=col;sctx.fillRect(x,y,w,h)};
     for(const cx of[-12,12]){const x=cx-(w>>1);
@@ -880,7 +906,7 @@ function flyHeli(dt,ctl){
   const turnT=ctl.turn*1.55;heli.yaw+=(turnT-heli.yaw)*Math.min(1,dt*5);heli.phi+=heli.yaw*dt;
   const vmax=ctl.turbo?TURBO:CRUISE;
   if(ctl.thr>0)heli.spd+=(heli.spd<vmax?46:-30)*ctl.thr*dt;
-  else if(ctl.thr<0)heli.spd-=(heli.spd>0?95:30)*dt;
+  else if(ctl.thr<0)heli.spd-=(heli.spd>0?95:30)*(ctl.rem||1)*dt; // rem: doseerbaar remmen met een controller
   else heli.spd-=Math.sign(heli.spd)*Math.min(Math.abs(heli.spd),9*dt);
   if(ctl.brake)heli.spd-=Math.sign(heli.spd)*Math.min(Math.abs(heli.spd),170*dt);
   heli.spd=clamp(heli.spd,-14,TURBO);
@@ -933,9 +959,9 @@ const bgm=$('bgm');let bgmOK=true,bgmDead=false,bgmPlayed=false,bgmT0=0;bgm.volu
 function bgmFail(){bgmOK=false;try{bgm.pause()}catch(e){}}
 const bgmDie=()=>{bgmDead=true;bgmFail()};bgm.addEventListener('error',bgmDie);bgm.lastElementChild.addEventListener('error',bgmDie); // laatste <source> faalt = geen bruikbare bron
 bgm.addEventListener('playing',()=>{bgmPlayed=true;if(!bgmDead)bgmOK=true}); // speelt: vanaf nu is een lage readyState (zoals bij de lus-naad) geen fout meer
-bgm.addEventListener('ended',()=>{if(musicOn&&state!=='pause'){try{bgm.currentTime=0}catch(e){}bgmPlay()}}); // vangnet als 'loop' het laat afweten
+bgm.addEventListener('ended',()=>{if(musicOn&&!stil()){try{bgm.currentTime=0}catch(e){}bgmPlay()}}); // vangnet als 'loop' het laat afweten
 function bgmPlay(){if(bgmDead)return;bgmT0=performance.now();try{const p=bgm.play();if(p)p.catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError')bgmFail()})}catch(e){bgmFail()}} // NotAllowed = nog geen geldig gebaar: volgende toets/tik probeert opnieuw
-function musicStart(){musicOn=true;if(bgm.paused&&state!=='pause')bgmPlay()} // muziek loopt overal door (titel, menu, vlucht, einde); alleen PAUZE zet hem stil
+function musicStart(){musicOn=true;if(bgm.paused&&!stil())bgmPlay()} // muziek loopt overal door (titel, menu, vlucht, einde); alleen PAUZE zet hem stil
 function music(){
   if(bgmOK&&musicOn&&!bgmPlayed&&!bgm.paused&&bgm.readyState<2&&performance.now()-bgmT0>2000)bgmOK=false; // laadt (nog) niet: chiptune, tot het bestand alsnog gaat spelen
   if(!AC||!musicOn||bgmOK)return;const sl=60/128/4;if(musNext<AC.currentTime)musNext=AC.currentTime+.05;
@@ -987,7 +1013,7 @@ function layoutMap(){
   // basiskaart: scherp genoeg voor de ingezoomde minikaart, begrensd op ~9 megapixel
   const sb=Math.round(clamp(st.width*.3*dpr/VIEWU,1,Math.sqrt(9e6/(W*H)))*10)/10,names=!!(game&&game.niveau.namen),key=SETK+'|'+names+'|'+sb;
   if(key!==mapKey){mapKey=key;mapBase=document.createElement('canvas');mapBase.width=Math.round(W*sb);mapBase.height=Math.round(H*sb);drawSchoolMap(mapBase.getContext('2d'),sb,names)}
-  $('mapwrap').classList.toggle('big',mapBig);$('mapwrap').classList.toggle('radar',RADAR&&!mapBig);$('maphint').hidden=mapBig||isTouch;
+  $('mapwrap').classList.toggle('big',mapBig);$('mapwrap').classList.toggle('radar',RADAR&&!mapBig);$('maphint').hidden=mapBig||isTouch&&!pad.use;
 }
 function drawHint(c,it,u,o){ // doel knippert op de kaart; u = 1 schermpixel in kaarteenheden
   // o (vliegschool): {f:vulkleur,s:lijnkleur,px:true = lijnen en ringen in schermpixels, zodat ze ingezoomd niet opzwellen}
@@ -1051,6 +1077,7 @@ function drawMap(time){
 function toggleMap(){mapBig=!mapBig;layoutMap();sfx('blip')}
 
 /* ================= Spel ================= */
+let fxFrom='menu';const stil=()=>state==='pause'||state==='fx'&&fxFrom==='pause'; // spel staat stil (pauze, of instellingen vanuit pauze)
 let state='load',game=null,modeK=store.get('mode','arcade'),scores=store.get('scores',{});
 const RUSTIG_N=10,TMAX=120,particles=[];let flash=0,attractT=0;
 // moeilijkheid schaalt alleen tijd en hints: starttijd, bonustijd (x), hintmoment (x) en tijdstraf bij fout
@@ -1058,7 +1085,7 @@ const DIFFS={makkelijk:{n:'MAKKELIJK',start:100,bonus:1.3,hint:.6,straf:0},norma
 let diffK=DIFFS[store.get('diff')]?store.get('diff'):'normaal';
 const TURBO_SEC=6,TURBO_FILL=20,TURBO_MIN=.15; // tank: 6 s turbo, in 20 s vanzelf weer vol, na leeg pas weer aan vanaf 15%
 const sKey=(id,mode)=>id+'|'+mode+(diffK==='normaal'?'':'|'+diffK),scoreKey=()=>sKey(game.niveau.id,game.mode); // normaal houdt de oude sleutel
-function show(id){['load','title','pilot','menu','pause','over','school'].forEach(s=>$(s).hidden=s!==id);$('hud').hidden=!(state==='play'||state==='pause');$('touch').hidden=!(isTouch&&state==='play')}
+function show(id){['load','title','pilot','menu','pause','over','school','fx'].forEach(s=>$(s).hidden=s!==id);$('hud').hidden=!(state==='play'||state==='pause');$('touch').hidden=!(isTouch&&state==='play')}
 function banner(txt,sub,cls,dur){const b=$('banner');b.hidden=false;b.className='sh pop '+cls;b.innerHTML=txt+(sub?'<small>'+sub+'</small>':'');void b.offsetWidth;game.bannerT=dur}
 function startGame(niveau){
   audioInit();$('banner').hidden=true;
@@ -1129,7 +1156,7 @@ function stepGame(dt,time){
   const tOn=input.turbo&&input.thr>0&&!L&&!game.tLock; // turbo echt aan: alleen dan loopt de tank leeg
   if(tOn){game.tank-=dt/TURBO_SEC;if(game.tank<=0){game.tank=0;game.tLock=true}}
   else{game.tank=Math.min(1,game.tank+dt/TURBO_FILL);if(game.tank>=TURBO_MIN)game.tLock=false}
-  const ctl={turn:L?0:input.turn,thr:L?0:input.thr,up:L?0:input.up,turbo:tOn,brake:!!L,land:L&&L.ph!=='up'?(wtr?WAGL:.25):null};
+  const ctl={turn:L?0:input.turn,thr:L?0:input.thr,up:L?0:input.up,rem:input.rem,turbo:tOn,brake:!!L,land:L&&L.ph!=='up'?(wtr?WAGL:.25):null};
   flyHeli(dt,ctl);
   heli.fl=clamp(heli.fl+(wtr?4:-3.5)*dt,0,1);
   for(let i=heli.rings.length-1;i>=0;i--){const r=heli.rings[i];r.t+=dt;if(r.t>r.d)heli.rings.splice(i,1)}
@@ -1137,13 +1164,13 @@ function stepGame(dt,time){
     if(!L.spl){L.spl=1;plons()}else if((L.spl+=dt)>1.7){L.spl=1;heli.rings.push({t:0,d:1.4,r0:16,dr:18})} // dobberen: af en toe een rimpeling
   }
   if(L){L.t+=dt;
-    if(L.ph==='down'&&L.t>.75){L.ph='wait';L.t=0;judge()}
+    if(L.ph==='down'&&L.t>.75){L.ph='wait';L.t=0;judge();padRumble(L.next?120:280)}
     else if(L.ph==='wait'&&L.t>(L.next?1.2:1)){L.ph='up';L.t=0;
       if(L.next){if(game.mode==='rustig'&&game.done>=RUSTIG_N){game.land=null;return endGame()}nextMission();updateHud()}}
     else if(L.ph==='up'&&L.t>.35)game.land=null;
   }else{
     game.qT+=dt;
-    if(!game.hint&&game.qT>game.hintAt){game.hint=true;if(!game.hard.includes(game.target))game.hard.push(game.target);banner('HINT!',isTouch?'TIK OP DE KAART: HET DOEL KNIPPERT':'DRUK OP M: HET DOEL KNIPPERT OP DE KAART','info',2.6);sfx('hint')}
+    if(!game.hint&&game.qT>game.hintAt){game.hint=true;if(!game.hard.includes(game.target))game.hard.push(game.target);banner('HINT!',pad.use?'DRUK OP '+pad.L[3]+': HET DOEL KNIPPERT OP DE KAART':isTouch?'TIK OP DE KAART: HET DOEL KNIPPERT':'DRUK OP M: HET DOEL KNIPPERT OP DE KAART','info',2.6);sfx('hint')}
     if(game.mode==='arcade'){game.time-=dt;
       if(game.time<=10&&Math.ceil(game.time)!==game.lowBeep){game.lowBeep=Math.ceil(game.time);sfx('blip2')}
       if(game.time<=0){game.time=0;updateHud();return endGame()}}
@@ -1189,6 +1216,28 @@ function openMenu(){
 function loadSet(k,then){state='load';show('load');setTimeout(()=>{useSet(k);const t0=performance.now();buildWorld();window.__dbg.buildMs=performance.now()-t0;
   heli.x=W*.3;heli.y=H*.62;heli.phi=1;heli.spd=20;heli.alt=groundAt(heli.x,heli.y)+6;heli.trail=[];cam.h=heli.alt+CAMUP;then()},40)}
 function pause(on){if(on&&state==='play'){state='pause';show('pause');$('pGo').focus();if(rotG)rotG.gain.value=0;bgm.pause()}else if(!on&&state==='pause'){state='play';show(null);last=performance.now();if(musicOn)bgmPlay()}}
+
+/* ================= Instellingen: elk beeldeffect apart aan/uit (gfx.js), onthouden onder 'fx' ================= */
+function openFx(from){fxFrom=from;state='fx';sfx('blip');fxList();show('fx');$('fxL').firstChild.focus();fxInfo(0)}
+function closeFx(){sfx('blip');if(fxFrom==='pause'){state='pause';show('pause');$('pFx').focus()}else{openMenu();$('mFx').focus()}}
+function fxInfo(i){$('fxD').textContent=GFX.ok||FXLIST[i][0]==='part'?FXLIST[i][2]:'Dit apparaat kan alleen DEELTJES tonen. De rest heeft WebGL2 nodig (grafische chip).'}
+function fxList(){
+  const L=$('fxL');L.innerHTML='';
+  FXLIST.forEach(([k,n],i)=>{const b=document.createElement('button');b.id='fx-'+k;b.innerHTML='<span>'+n+'</span><i></i>';b.onfocus=b.onpointerenter=()=>fxInfo(i);
+    b.onclick=()=>{GFX.set(k,!GFX.fx[k]);sfx('blip');fxSync();fxInfo(i)};L.appendChild(b)});
+  fxSync();
+}
+function fxSync(){FXLIST.forEach(([k])=>{const b=$('fx-'+k),on=GFX.fx[k];b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'AAN':'UIT'})}
+function fxKey(e){ // pijltjes lopen door twee kolommen van 9; daaronder de knoppenrij
+  if(e.key==='Escape'){e.preventDefault();return closeFx()}
+  if(!e.key.startsWith('Arrow'))return;e.preventDefault();
+  const l=[...$('fxL').children],r=[$('fxOn'),$('fxOff'),$('fxOk')],a=document.activeElement,i=l.indexOf(a),j=r.indexOf(a),k=e.key.slice(5);let t;
+  if(i>=0)t=k==='Down'?(i%9===8||i===l.length-1?r[i<9?0:2]:l[i+1]):k==='Up'?(i%9?l[i-1]:r[i<9?0:2]):l[i<9?Math.min(i+9,l.length-1):i-9];
+  else if(j>=0)t=k==='Up'?l[j<2?8:l.length-1]:k==='Down'?l[j<2?0:9]:r[(j+(k==='Right'?1:2))%3];
+  (t||l[0]).focus();
+}
+$('mFx').onclick=()=>openFx('menu');$('pFx').onclick=()=>openFx('pause');$('fxOk').onclick=closeFx;
+$('fxOn').onclick=()=>{GFX.set('*',true);sfx('blip');fxSync()};$('fxOff').onclick=()=>{GFX.set('*',false);sfx('blip');fxSync()};
 
 /* ================= Vliegschool: de kaart leren (2D) + WAT IS DIT? / WAAR LIGT…? ================= */
 // Eigen 2D-kaart (canvas #sMap) over de rijdende 3D-wereld. Beeld SC.v = {x,y: kaartpunt in het midden, s: CSS-px per kaarteenheid},
@@ -1257,7 +1306,7 @@ function sWerkblad(){ // LEREN: werkblad met alle items per categorie; tik = viz
   const L=$('sList');L.innerHTML=h;L.onclick=e=>{const b=e.target.closest('button');if(b)sPick(BY[b.dataset.id],true)};
   document.querySelectorAll('#sPanel .chips button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(SC.cats.has(c)){if(SC.cats.size>1)SC.cats.delete(c)}else SC.cats.add(c);sfx('blip');sWerkblad()});
   $('sT1').onclick=()=>sQuiz('noem');$('sT2').onclick=()=>sQuiz('waar');$('sT0').onclick=()=>{SC.sel=null;sInfo(null);SC.tv=sFit();sWerkblad()};
-  if(SC.sel){sInfo(SC.sel);const b=L.querySelector('.on');if(b)sScroll(b)}else sInfo(null,isTouch?'TIK OP DE KAART OF OP EEN NAAM':'KLIK OP DE KAART OF OP EEN NAAM · PIJLTJES = VOLGENDE');
+  if(SC.sel){sInfo(SC.sel);const b=L.querySelector('.on');if(b)sScroll(b)}else sInfo(null,sTipL());
   sHud();
 }
 function sScroll(b){const L=$('sList');if(b.offsetTop<L.scrollTop+8)L.scrollTop=b.offsetTop-8;else if(b.offsetTop+b.offsetHeight>L.scrollTop+L.clientHeight-8)L.scrollTop=b.offsetTop+b.offsetHeight-L.clientHeight+8}
@@ -1279,6 +1328,9 @@ function sTap(px,py){ // tik op de kaart
   if(!SC.cats.has(best.cat)){SC.cats.add(best.cat);SC.sel=best;sWerkblad()}
   sPick(best,false,extra);
 }
+// ---- uitleg onder de kaart en onder een vraag: controller, touch of toetsen
+const sTipL=()=>pad.use?'STICK = NAAM KIEZEN · '+pad.L[4]+' = ZOOM · '+pad.L[3]+' = OEFENEN':isTouch?'TIK OP DE KAART OF OP EEN NAAM':'KLIK OP DE KAART OF OP EEN NAAM · PIJLTJES = VOLGENDE';
+const sTipQ=noem=>pad.use?(noem?'WAT KNIPPERT ER OP DE KAART?':'WELKE LETTER STAAT GOED?')+'<br>KIES MET DE STICK, DAN KNOP '+pad.L[0]+'.':(noem?'WAT KNIPPERT ER OP DE KAART?':'TIK OP DE GOEDE LETTER OP DE KAART.')+(isTouch?'':'<br>TOETS 1-4 OF A-D.');
 // ---- quiz
 function sOpts(it){ // WAT IS DIT?: afleiders uit dezelfde categorie (bij plus: zelfde soort), aangevuld met dezelfde soort; namen uniek
   const same=ITEMS.filter(i=>i!==it&&i.cat===it.cat&&(it.cat!=='plus'||i.kind===it.kind)),kind=ITEMS.filter(i=>i!==it&&i.cat!==it.cat&&i.kind===it.kind);
@@ -1310,7 +1362,7 @@ function sNext(){
   $('sPanel').innerHTML='<div class="sq-meta"><span>VRAAG '+Math.min(Q.done+1,Q.total)+'/'+Q.total+'</span>'+(re?'<em>HERKANSING</em>':'')+'</div><div class="sbar"><i style="width:'+Math.round(100*Q.done/Q.total)+'%"></i></div>'+
     (noem?'<div class="sq-ask"><small>WAT IS DIT?</small>'+codeH(it)+askFor(it)+'</div>':'<div class="sq-ask"><small>WAAR LIGT '+w.toUpperCase()+'</small>'+it.name.toUpperCase()+'?</div>')+
     '<div id="sOpts"'+(noem?'':' class="abcd"')+'>'+Q.opts.map((o,i)=>'<button class="b" data-i="'+i+'">'+(noem?'<i>'+'ABCD'[i]+'</i><span>'+o.name.toUpperCase()+'</span>':'ABCD'[i])+'</button>').join('')+'</div>'+
-    '<div id="sFb">'+(noem?'WAT KNIPPERT ER OP DE KAART?':'TIK OP DE GOEDE LETTER OP DE KAART.')+(isTouch?'':'<br>TOETS 1-4 OF A-D.')+'</div>'+
+    '<div id="sFb">'+sTipQ(noem)+'</div>'+
     '<div class="sq-row"><button class="b" id="sStop">STOP</button><button class="b go" id="sGo" hidden>VERDER</button></div>';
   document.querySelectorAll('#sOpts button').forEach(b=>b.onclick=()=>sAnswer(+b.dataset.i));if(!isTouch)$('sOpts').firstChild.focus({preventScroll:true});
   $('sStop').onclick=sWerkblad;$('sGo').onclick=sNext;
@@ -1451,7 +1503,7 @@ function schoolKey(e){ // toetsen in de vliegschool
 /* ================= Invoer ================= */
 const isTouch=matchMedia('(pointer:coarse)').matches;
 addEventListener('keydown',e=>{
-  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&state!=='menu'&&state!=='over'&&state!=='pilot')e.preventDefault();
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&state!=='menu'&&state!=='over'&&state!=='pilot'&&!(e.key===' '&&(state==='fx'||state==='pause')))e.preventDefault();
   if(e.repeat){return}
   audioInit();keys[e.code]=true;
   if(state==='title'&&(e.key===' '||e.key==='Enter')){e.preventDefault();sfx('blip');return openPilot()}
@@ -1467,7 +1519,8 @@ addEventListener('keydown',e=>{
     return}
   if(e.code==='KeyF'&&fsOK&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();return toggleFS()}
   if(state==='school')return schoolKey(e);
-  if(state==='menu'||state==='over'){const bs=[...document.querySelectorAll('#'+state+' button:not([hidden])')],i=bs.indexOf(document.activeElement);
+  if(state==='fx')return fxKey(e);
+  if(state==='menu'||state==='over'||state==='pause'&&e.key.startsWith('Arrow')){const bs=[...document.querySelectorAll('#'+state+' button:not([hidden])')],i=bs.indexOf(document.activeElement);
     if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();bs[(i+1)%bs.length].focus()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}
     if(e.key==='Escape'&&state==='over')openMenu();return}
   if(state==='play'){
@@ -1479,8 +1532,11 @@ addEventListener('blur',()=>{for(const k in keys)keys[k]=false;pause(true)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
 function readInput(){
   input.turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0)+stick.x;input.thr=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0)+stick.y;
+  input.turbo=!!(keys.ShiftLeft||keys.ShiftRight)||tb.turbo||pad.turbo;
+  // controller: stand van de stick = snelheid (half = halve kracht); achteruit = doseerbaar remmen
+  const y=pad.y;input.turn+=pad.x;input.thr+=y<=0?y:y>.98?1:clamp((y*(input.turbo&&!game.tLock?TURBO:CRUISE)-heli.spd)/6,0,1);input.rem=y<0&&!keys.ArrowDown&&!stick.y?-y:1;
   input.turn=clamp(input.turn,-1,1);input.thr=clamp(input.thr,-1,1);
-  input.up=(keys.KeyW?1:0)-(keys.KeyS?1:0);input.turbo=!!(keys.ShiftLeft||keys.ShiftRight)||tb.turbo;
+  input.up=clamp((keys.KeyW?1:0)-(keys.KeyS?1:0)+pad.up,-1,1);
 }
 const stick={x:0,y:0},tb={turbo:false};
 (function touchUI(){
@@ -1509,29 +1565,139 @@ $('title').onclick=()=>{audioInit();sfx('blip');openPilot()};
 $('pOk').onclick=pilotDone;$('mPilot').onclick=openPilot;
 $('pGo').onclick=()=>pause(false);$('pMenu').onclick=openMenu;
 
+/* ================= Controller (Gamepad API) =================
+   Wordt in frame() uitgelezen, dus ook in menu's en pauze. Knopnummers volgens 'standard':
+   0 A/kruis · 1 B/rondje · 2 X/vierkant · 3 Y/driehoek · 4,5 schouders · 6,7 triggers · 8 select · 9 start · 12-15 kruisje op/neer/links/rechts */
+// Knopnamen: Xbox en overig · PlayStation · Stadia · Stadia in Firefox op de Mac (zie PADFIX)
+const PADL=[['A','B','X','Y','RT/LT','START','SELECT'],['KRUIS','RONDJE','VIERKANT','DRIEHOEK','R2/L2','OPTIONS','SHARE'],
+  ['A','B','X','Y','R2/L2','MENU','OPTIES'],['A','B','X','Y','R1/L1','B','OPTIES']],PADAZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ';
+const pad={i:-1,id:'',gp:null,t:0,use:false,L:PADL[0],prev:0,x:0,y:0,up:0,rx:0,ry:0,turbo:false,dir:0,rep:0,wait:false,free:0,ed:-1,s:'',m:'',q:null,k:false}; // use = laatste invoer kwam van de controller, ed = letter in het naamveld (-1 = uit)
+// Chrome, Safari en Firefox zetten de PS4- en Stadia-controller zelf al om naar 'standard'. Alleen Firefox op de Mac doet dat bij de Stadia fout
+// (GamepadRemapping.cpp + CocoaGamepad.cpp): kruisje en triggers komen niet door, menu en rechterstick delen knop 7. Daarom: L1/R1 = lager/hoger, B = pauze.
+// Per vendor-product: standaardknop -> knop zoals de browser hem geeft (-1 = onbruikbaar; ontbreekt = idem).
+const PADFIX=/Macintosh.*Firefox/.test(navigator.userAgent)?{'18d1-9400':[0,1,2,3,-1,-1,4,5,6]}:{};
+const padFix=q=>{const m=q&&PADFIX[q.id.slice(0,9)];return m?{id:q.id,mapping:q.mapping,connected:q.connected,axes:q.axes,buttons:m.map(k=>q.buttons[k]),vibrationActuator:q.vibrationActuator}:q};
+const padNaam=id=>PADL[PADFIX[id.slice(0,9)]?3:/18d1|stadia/i.test(id)?2:/054c|playstation|dualsense|dualshock|^wireless controller/i.test(id)?1:0];
+const padAx=v=>{const a=Math.abs(v);return a>=.18?Math.sign(v)*Math.min(1,(a-.18)/.77):0}; // dode zone, vol vanaf .95 (versleten sticks)
+const padTr=b=>{const v=b?b.value||(b.pressed?1:0):0;return v<.08?0:v};
+function padMask(g){let m=0;for(let i=0;i<16&&i<g.buttons.length;i++){const b=g.buttons[i];if(b&&(b.pressed||b.value>.5))m|=1<<i}return m}
+const padFar=g=>Math.abs(g.axes[0])>.5||Math.abs(g.axes[1])>.5;
+function padNote(t,weg){const n=$('padN');n.textContent=t;n.className=weg?'weg':'';n.hidden=false;clearTimeout(pad.nt);pad.nt=setTimeout(()=>n.hidden=true,2600)}
+function padRumble(ms){const v=pad.use&&pad.gp&&pad.gp.vibrationActuator;if(v&&v.playEffect)try{const p=v.playEffect('dual-rumble',{duration:ms,strongMagnitude:.6,weakMagnitude:.4});if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function padUse(on){if(pad.use===on)return;pad.use=on;pad.ed=-1;$('stage').classList.toggle('pad',on);$('pName').inputMode=on?'none':'';padSync();if(on)padFocus()}
+function padSync(){ // uitleg op het scherm: knoppen van de controller of toetsen
+  const u=pad.use,L=pad.L,Q=SC.Q,f=$('sFb');
+  $('tPress').textContent=u?'DRUK OP '+L[0]:'DRUK OP SPATIE OF TIK';$('maphint').textContent=(u?L[3]:'M')+' = KAART';$('maphint').hidden=mapBig||isTouch&&!u;
+  $('pLbl').textContent=!u?'JE NAAM':pad.ed<0?'JE NAAM · '+L[0]+' = LETTERS KIEZEN':'OMHOOG/OMLAAG = LETTER · RECHTS = VOLGENDE · '+L[2]+' = WIS · '+L[0]+' = KLAAR';
+  $('kKey').hidden=u;$('kPad').hidden=!u;$('kPad').innerHTML='STICK = VLIEGEN · '+L[4]+' = HOGER/LAGER · '+L[2]+' = TURBO · '+L[0]+' = LANDEN<br>'+L[3]+' = KAART · '+L[5]+' = PAUZE · '+L[6]+' = GELUID · '+L[1]+' = TERUG';
+  if(state==='school'&&SC.mode==='leer'&&!SC.sel)sInfo(null,sTipL());if(f&&Q&&!Q.locked)f.innerHTML=sTipQ(Q.kind==='noem');
+}
+const padRoot=()=>state==='school'&&!$('sEnd').hidden?$('sEnd'):$(state);
+const padList=()=>[...padRoot().querySelectorAll('button,input')].filter(b=>!b.disabled&&b.offsetParent);
+function padFocus(kies){ // zorgt dat er iets bruikbaars gekozen is; kies = altijd de standaardkeuze van dit scherm
+  if(state==='play'||state==='load'||state==='title')return;const l=padList();if(!kies&&l.includes(document.activeElement))return;
+  let t=l[0];if(state==='pilot')t=$(pilot?'pOk':'pName');
+  else if(state==='school'&&SC.mode==='leer'){t=$('sList').querySelector('.on')||$('sT1');if(t.id!=='sT1')sScroll(t)}
+  else if(state==='school'&&SC.mode!=='einde')t=!SC.Q.locked?$('sOpts').firstChild:$('sGo').hidden?null:$('sGo'); // goed antwoord: niets kiezen, de volgende vraag komt vanzelf
+  if(t)t.focus({preventScroll:true});
+}
+function padGo(t){t.focus({preventScroll:true});if(t.closest('#sList')){sPick(BY[t.dataset.id],true);sScroll(t)}else{t.scrollIntoView({block:'nearest',inline:'nearest'});if(t.className!=='sw')sfx('blip')}}
+function padMove(d){ // d: 1 op, 2 neer, 3 links, 4 rechts; dichtstbijzijnde knop in die richting
+  const a=document.activeElement,l=padList(),S=$('sList'),inS=!!S&&S.contains(a);if(!l.includes(a))return padFocus();
+  if(inS&&d<3){const s=[...S.querySelectorAll('button')],t=s[s.indexOf(a)+(d===1?-1:1)];if(t)return padGo(t)}
+  const r=a.getBoundingClientRect(),v=d<3,R=S&&S.getBoundingClientRect();let best=null,bs=1e9;
+  for(const b of l){if(b===a)continue;const q=b.getBoundingClientRect();if(S&&S.contains(b)&&(inS||q.top<R.top-2||q.bottom>R.bottom+2))continue; // weggescrolde namen tellen niet mee
+    const ver=d===1?r.top-q.bottom:d===2?q.top-r.bottom:d===3?r.left-q.right:q.left-r.right;if(ver<-4)continue;
+    const naast=v?Math.max(0,q.left-r.right,r.left-q.right):Math.max(0,q.top-r.bottom,r.top-q.bottom),mid=v?Math.abs(q.left+q.right-r.left-r.right):Math.abs(q.top+q.bottom-r.top-r.bottom),sc=Math.max(0,ver)+3*naast+.1*mid;
+    if(sc<bs){bs=sc;best=b}}
+  if(!best)return;
+  if(best.className==='sw'&&a.className!=='sw')best=$('pCols').querySelector('[aria-pressed="true"]')||best; // focus kiest meteen de kleur: begin bij de huidige
+  else if(S&&S.contains(best))best=S.querySelector('.on')||best;
+  padGo(best);
+}
+function padClick(){
+  const a=document.activeElement,l=padList(),n=l.indexOf(a),st=state,m=SC.mode;if(n<0)return padFocus();
+  if(a.id==='pName'){pad.ed=0;padEdit(0,0);return padSync()}
+  if(a.className==='sw')return padGo($('pOk'));
+  const vast=a.closest('#menu,.tabs,.chips');a.click();
+  if(vast&&!a.isConnected&&state===st&&SC.mode===m){const t=padList()[n];if(t)t.focus({preventScroll:true})} // scherm opnieuw opgebouwd: zelfde knop houden
+}
+function padEdit(d,h){ // naam intikken: op/neer = letter, links/rechts = plek
+  const inp=$('pName'),n=PADAZ.length;let v=inp.value.toUpperCase(),p=pad.ed;
+  if(h&3){pad.ed=-1;inp.value=cleanName(v);padSync();return h&1?padGo($('pOk')):0}
+  if(h&4)v=v.slice(0,p)+v.slice(p+1),p=clamp(p,0,Math.max(0,v.length-1));
+  if(d===3)p=Math.max(0,p-1);else if(d===4&&p<9&&++p>=v.length)v+='A';
+  if(!v)v='A';else if(d===1||d===2)v=v.slice(0,p)+PADAZ[(PADAZ.indexOf(v[p])+(d===1?1:-1)+n)%n]+v.slice(p+1);
+  inp.value=v;pad.ed=p;inp.setSelectionRange(p,p+1);if(d||h)sfx('blip');
+}
+function padBack(){
+  if(state==='pilot')pilotDone();else if(state==='pause')pause(false);else if(state==='fx')closeFx();else if(state==='over')openMenu();
+  else if(state==='school'){if(SC.mode==='leer')openMenu();else if(SC.mode==='einde'||document.activeElement===$('sStop'))sWerkblad();
+    else{padGo($('sStop'));if(!SC.Q.locked)$('sFb').textContent='NOG EEN KEER '+pad.L[1]+' = STOPPEN'}} // op een Xbox-controller heet deze knop B, net als antwoord B: niet meteen stoppen
+}
+function padTick(now,ms){
+  if(!pad.gp&&now<pad.t)return; // geen controller: twee keer per seconde kijken is genoeg
+  let l=null,g=null,gi=-1,gs=-1;try{l=navigator.getGamepads&&navigator.getGamepads()}catch(e){}
+  for(let i=0;l&&i<l.length;i++){const q=padFix(l[i]);if(!q||q.connected===false||!q.buttons||q.buttons.length<4||q.axes.length<2)continue;
+    const s=(padMask(q)||padFar(q)?2:0)+(i===pad.i?1:0);if(s>gs){g=q;gi=i;gs=s}} // de controller die iets doet, anders de huidige, anders de eerste
+  if(!g){pad.t=now+500;if(!pad.gp)return;
+    const u=pad.use;pad.gp=null;pad.i=-1;pad.prev=pad.x=pad.y=pad.up=pad.rx=pad.ry=pad.dir=0;pad.turbo=false;padUse(false);padNote('CONTROLLER WEG',true);if(u)pause(true);return}
+  const m=padMask(g);let hit=m&~pad.prev;pad.prev=m;
+  if(gi!==pad.i||g.id!==pad.id){const nw=!pad.gp;pad.i=gi;pad.id=g.id;pad.gp=g;pad.L=padNaam(g.id);if(pad.use)padSync();if(nw)padNote('CONTROLLER GEVONDEN');padUse(true);hit=0;pad.wait=true}
+  else if(!pad.use&&(hit||padFar(g))){padUse(true);if(state!=='play'){hit=0;pad.wait=true}} // terug van toetsen/muis: eerst alleen laten zien wat er gekozen is
+  pad.gp=g;if(hit)audioInit();
+  let x=+g.axes[0]||0,y=-g.axes[1]||0;const k=Math.min(1,Math.hypot(x,y))/(Math.max(Math.abs(x),Math.abs(y))||1),std=g.mapping==='standard'; // rondje -> vierkant: schuin vooruit is ook vol vooruit
+  pad.x=(m>>15&1)-(m>>14&1)||padAx(x*k);pad.y=(m>>12&1)-(m>>13&1)||padAx(y*k);
+  pad.rx=std?padAx(+g.axes[2]||0):0;pad.ry=std?padAx(+g.axes[3]||0):0; // andere controllers: hier kan een trigger zitten die in rust op -1 staat
+  pad.up=clamp(padTr(g.buttons[7])-padTr(g.buttons[6])-pad.ry,-1,1);pad.turbo=!!(m&(4|16|32));
+  const Q=SC.Q,qc=Q&&Q.cur,ql=!!Q&&Q.locked;
+  if(state!==pad.s||SC.mode!==pad.m||qc!==pad.q||ql!==pad.k){pad.s=state;pad.m=SC.mode;pad.q=qc;pad.k=ql; // nieuw scherm: even niets aannemen, zodat dezelfde druk niet doorwerkt
+    pad.free=now+(state==='over'||SC.mode==='einde'?800:250);pad.wait=true;pad.ed=-1;if(pad.use){padSync();padFocus(state==='pilot')}}
+  const ax=Math.abs(pad.x),ay=Math.abs(pad.y),d=Math.max(ax,ay)<(pad.dir?.25:.42)?0:ax>ay?(pad.x<0?3:4):pad.y>0?1:2;let go=0;
+  if(!d){pad.dir=0;pad.wait=false}else if(!pad.wait){if(d!==pad.dir){pad.dir=go=d;pad.rep=now+380}else if(now>=pad.rep){go=d;pad.rep=now+110}}
+  if(now<pad.free||state==='load')return;
+  if(hit&256)setMute(!muted);
+  if(state==='play'){if(hit&1)tryLand();if(hit&8||hit&2&&mapBig)toggleMap();else if(hit&(2|512))pause(true);return}
+  if(!pad.use)return;
+  if(state==='title'){if(hit&(1|512)){sfx('blip');openPilot()}return}
+  if(state==='school'&&SC.tv&&SC.mode!=='einde'){const dt=Math.min(ms,50)/1000,z=padTr(g.buttons[7])-padTr(g.buttons[6]);
+    if(z)sZoom(Math.exp(z*dt*2),SC.cw/2,SC.ch/2);if(pad.rx||pad.ry){const v=SC.tv,w=SC.cw/v.s*.9*dt;v.x+=pad.rx*w;v.y+=pad.ry*w;sClamp(v)}}
+  if(hit&512&&(state==='pilot'||state==='pause'))return state==='pilot'?pilotDone():pause(false);
+  if(pad.ed>=0){if(go||hit&7)padEdit(go,hit);return}
+  if(go)padMove(go);
+  if(hit&1)padClick();else if(hit&2)padBack();else if(hit&8&&state==='school'&&SC.mode==='leer')padGo($('sT1'));
+}
+addEventListener('gamepadconnected',()=>pad.t=0);
+addEventListener('keydown',()=>padUse(false),true);addEventListener('pointerdown',()=>padUse(false),true); // terug naar toetsen, muis of touch
+
 /* ================= Hoofdlus ================= */
 function resize(){const st=$('stage'),w=Math.min(innerWidth,innerHeight*16/9),h=w*9/16;st.style.width=w+'px';st.style.height=h+'px';st.style.setProperty('--u',h/216+'px');if(GEO){layoutMap();clearTimeout(SC.rt);SC.rt=setTimeout(layoutSchool,180)}if(isTouch&&innerHeight>innerWidth)pause(true)}
 addEventListener('resize',resize);
 let last=0;const perf={ms:0,n:0};
 function frame(now){
   requestAnimationFrame(frame);
-  const dt=clamp((now-last)/1000||0,0,.05),time=now/1000;last=now;
+  const ms=now-last,still=stil(),dt=still?0:clamp(ms/1000||0,0,.05),time=now/1000;last=now;
+  padTick(now,ms);
   if(state==='load'||state==='pause')return;
-  if(state==='play'){readInput();stepGame(dt,time)}else attract(dt,time);
+  GFX.tick(ms);
+  if(state==='play'){readInput();stepGame(dt,time)}else if(!still)attract(dt,time);
   const t0=performance.now();
-  renderWorld(time);drawHeli(time);
+  const mooi=GFX.on;if(mooi)GFX.scene(time);else renderWorld(time);
+  drawHeli(time);GFX.particles(still?Math.min(ms/1000,.05):dt,time);
   if(particles.length){for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.t-=dt;if(p.t<=0){particles.splice(i,1);continue}p.vy+=320*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;sctx.fillStyle=p.c;sctx.fillRect(p.x|0,p.y|0,3,2)}}
   if(flash>0){sctx.fillStyle='rgba(255,255,255,'+flash+')';sctx.fillRect(0,0,RW,RH);flash-=dt*1.6}
+  if(mooi)GFX.present();
+  if(state==='fx')$('fxStat').innerHTML=(GFX.fps?GFX.fps+' BEELDEN/SEC':'METEN…')+'<br>'+(mooi?Math.round(RW*GFX.scale)+'X'+Math.round(RH*GFX.scale):RW+'X'+RH+' KLASSIEK');
   if(state==='play')drawMap(time);else if(state==='school')sDraw(dt,time);
   perf.ms+=performance.now()-t0;perf.n++;
-  if(AC&&rotG){const on=state==='play';rotG.gain.value=on?.5:.12;rotL.frequency.value=12+Math.abs(heli.spd)*.13;rotF.frequency.value=230+Math.abs(heli.spd)*5;music()}
+  if(AC&&rotG){const on=state==='play';rotG.gain.value=on?.5:still?0:.12;rotL.frequency.value=12+Math.abs(heli.spd)*.13;rotF.frequency.value=230+Math.abs(heli.spd)*5;music()}
 }
 /* debug-hook voor tests */
 window.__dbg={heli,get game(){return game},get state(){return state},get items(){return ITEMS},get dom(){return DOM[SETK]},get pilot(){return pilot},get heliCol(){return heliCol},get bgmOK(){return bgmOK},get musicOn(){return musicOn},get musStep(){return musStep},isHit,identify,centerOf,wordFor,onLand,onWater,groundAt,
   school:SC,openSchool,sQuiz,sAnswer,sPick,sTap,sNext,sScr,itemBox,brevetOf,get set(){return SETK},endGame:()=>endGame(),
   goto(x,y){heli.x=x;heli.y=y;heli.spd=0;heli.alt=groundAt(x,y)+heli.agl},land:tryLand,perf,
   frameMs(){const v=perf.ms/Math.max(1,perf.n);perf.ms=perf.n=0;return v},buildMs:0};
-resize();setMute(muted);buildSky();buildSprites();
+resize();setMute(muted);buildSky();buildSprites();GFX.init();
 loadSet(SETK,()=>{state='title';show('title');layoutMap()});
 requestAnimationFrame(frame);
 </script>
