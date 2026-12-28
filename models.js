@@ -88,8 +88,8 @@ const MODELS={
     plat(277,8,.1);b.pen(li);b.cyl(0,0,277*M,290*M,.2,.16,8);b.pen(dk);b.cyl(0,0,290*M,297*M,.16,.05,8);b.pen(li,MAT.metal);b.bar([0,0,297*M],[0,0,330*M],.045,4,.025);
     b.beacon=[0,0,331*M];
   },
-  Dom(b){ // Domtoren van Utrecht op schaal: vierkanten van 38,6 en 29,5 m, lantaarn 26 m, top 112,3 m; 1 m = .132 eenheid. De twee vierkanten zijn bruingrijs, de lantaarn is bijna wit
-    const mu='#877e78',ni='#52474a',bd='#bdb6aa',la='#bfbab0',ls='#a19c94',dk='#332a35',R=1.5708,A=1.3,B=1.11,C=.92,Z1=5.1,Z2=8.99,Z3=12.4,W3=.866*2;b.turn(.38);
+  Dom(b){ // Domtoren van Utrecht op schaal: vierkanten van 38,6 en 29,5 m, lantaarn 26 m, top 112,3 m; 1 m = .132 eenheid. De twee vierkanten zijn bruingrijs, de lantaarn is iets lichter grijs
+    const mu='#877e78',ni='#52474a',bd='#bdb6aa',la='#a09a91',ls='#8b857e',dk='#332a35',R=1.5708,A=1.3,B=1.11,C=.92,Z1=5.1,Z2=8.99,Z3=12.4,W3=.866*2;b.turn(.38);
     b.pen('#a89a86');b.box(-1.95,-1.95,-1.5,1.95,1.95,.06,'#b9ab94');
     const nis=(P,u0,u1,z0,z1,w,zb,top,d,bk)=>b.arch(P,u0,u1,z0,z1,(u0+u1)/2,w,zb,top-w*W3,d,{bk,g:true}); // muurvak met spitsboognis; top = punt van de boog
     const tracering=(P,w,zb,top,e,k,trans)=>{const zs=top-w*W3,r=w*.5,c=zs+w*.52,Q=(i,q,f)=>P(Math.cos(i*.7854)*q,f,c+Math.sin(i*.7854)*q); // stijlen, dwarsregels en een open rozet in de punt
@@ -106,20 +106,20 @@ const MODELS={
         b.pen(mu);nis(P,u0,u1,3.16,4.98,w,3.32,4.84,.15,ni)}
       b.pen(bd);b.fbox(P,-A-.03,A+.03,-.035,.02,3.12,3.2);for(const[x,y]of poort?[[-A-.06,-.3],[.3,A+.06]]:[[-A-.06,A+.06]]){b.pen(ls);b.fbox(P,x,y,-.06,.02,.06,.5)}}
     omloop(1.38,Z1,.34,13);
-    for(let s=0;s<4;s++){const P=b.face(s*R,B);                    // tweede vierkant: drie nissen over bijna de volle hoogte, in de middelste galmgaten met de kleine klok
+    for(let s=0;s<4;s++){const P=b.face(s*R,B);                    // tweede vierkant: drie nissen over bijna de volle hoogte, in de middelste galmgaten met de kleine klok (gouden ring en wijzers, open hart)
       b.pen(mu);nis(P,-B,-.33,Z1,8.86,.21,5.36,8.56,.2,ni);nis(P,.33,B,Z1,8.86,.21,5.36,8.56,.2,ni);nis(P,-.33,.33,Z1,8.86,.225,5.36,8.56,.32,dk);
       b.pen(bd);tracering(P,.225,5.36,8.56,.1,.022,[5.62,5.88,6.14,6.4]);
       const c=6.8,schijf=(r,e,h,m)=>{b.pen(h,m);for(let i=0;i<12;i++){const q=j=>P(Math.cos(j*.5236)*r,e,c+Math.sin(j*.5236)*r);b.tri(P(0,e,c),q(i),q(i+1))}};
-      b.fbox(P,-.225,.225,.04,.16,c-.25,c+.25);schijf(.205,.035,'#d9a63a',MAT.metal);schijf(.165,.03,'#e8c48a',MAT.glow);b.pen(dk);b.fbox(P,-.018,.018,.015,.025,c-.02,c+.14);b.fbox(P,-.02,.1,.015,.025,c-.018,c+.018)}
+      schijf(.235,.035,'#ffc93c',MAT.glow);schijf(.175,.03,dk,0);b.pen('#ffc93c',MAT.glow);b.fbox(P,-.018,.018,.015,.025,c-.02,c+.14);b.fbox(P,-.02,.1,.015,.025,c-.018,c+.018)}
     omloop(1.18,Z2,.32,11);
     const hk=C/Math.cos(.3927),h8=C*Math.tan(.3927),acht=r=>[...Array(8)].map((_,i)=>[Math.cos((i+.5)*.7854)*r,Math.sin((i+.5)*.7854)*r]);
     for(let s=0;s<8;s++){const P=b.face(s*.7854,C),p=acht(hk)[s];  // lantaarn: acht hoge open ramen waar je doorheen kijkt, elk met een puntgevel
       b.pen(la);b.arch(P,-h8,h8,Z2,Z3,0,.285,9.3,12.25-.285*W3,.13,{two:true,g:true});tracering(P,.285,9.3,12.25,.03,.018,[10.1,10.85]);
       b.tri(P(-h8,-.01,Z3),P(h8,-.01,Z3),P(0,-.01,Z3+.55));b.pen(ls);for(const u of[-h8,h8])b.quad(P(u,-.01,Z3),P(0,-.01,Z3+.55),P(0,.5,Z3+.55),P(u,.2,Z3));
-      b.pen(la);b.cyl(p[0],p[1],Z2,Z3+.02,.065,.055,6);b.cyl(p[0],p[1],Z3+.02,Z3+.42,.08,0,6)}
+      b.pen(la);b.cyl(p[0],p[1],Z2,Z3+.02,.065,.055,6);b.cyl(p[0],p[1],Z3+.02,Z3+.8,.075,0,6)}
     b.pen('#6a5a3e',MAT.metal);b.cyl(0,0,Z2,11.9,.05,.05,6);for(const[z,r]of[[10.3,.2],[11.05,.17],[11.6,.13]])b.cyl(0,0,z,z+r*1.5,r,r*.5,8); // klokken van het carillon
     b.pen('#d9822b',MAT.glow);b.cyl(0,0,Z2,Z2+.22,.2,.12,8);
-    b.pen('#66717d');b.slab(acht(hk-.04),Z3,Z3+.95,.22);b.pen(la);b.cyl(0,0,Z3+.93,Z3+1.1,.2,.16,8);b.pen('#66717d');b.cyl(0,0,Z3+1.1,Z3+1.5,.13,.03,8); // laag dak tussen de puntgevels
+    b.pen('#8d9298');b.slab(acht(hk-.04),Z3,Z3+.95,.22);b.pen(la);b.cyl(0,0,Z3+.93,Z3+1.1,.2,.16,8);b.pen('#8d9298');b.cyl(0,0,Z3+1.1,Z3+1.5,.13,.03,8); // laag dak tussen de puntgevels
     b.pen('#ffce4a',MAT.metal);b.ball(0,0,Z3+1.55,.08,8,5);b.bar([0,0,Z3+1.5],[0,0,14.8],.025);b.fbox(b.face(.6,0),-.2,.18,-.02,.02,14.42,14.62); // windvaan met Sint-Maarten
   },
   Rome(b){ // Colosseum: ellips van 36 vakken; de buitenring is aan een kant afgebrokkeld
