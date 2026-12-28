@@ -88,33 +88,39 @@ const MODELS={
     plat(277,8,.1);b.pen(li);b.cyl(0,0,277*M,290*M,.2,.16,8);b.pen(dk);b.cyl(0,0,290*M,297*M,.16,.05,8);b.pen(li,MAT.metal);b.bar([0,0,297*M],[0,0,330*M],.045,4,.025);
     b.beacon=[0,0,331*M];
   },
-  Dom(b){ // Domtoren van Utrecht: twee vierkante geledingen, open achtkante lantaarn, spits met gouden windvaan. Het schip is weg: de toren staat los
-    const br='#9a7a62',bd='#765442',st='#cfbf9f',sl='#bba988',dk='#3a2c36',R=1.5708;b.turn(.38);
-    b.pen('#a89a86');b.box(-2.1,-2.1,-1.5,2.1,2.1,.14,'#c4b69c');b.pen(sl);b.box(-1.95,-1.95,.14,1.95,1.95,.34);
-    const hoek=(a,c,z0,z1)=>{for(const x of[-1,1])for(const y of[-1,1]){b.pen(br);b.box(Math.min(x*a,x*c),Math.min(y*a,y*c),z0,Math.max(x*a,x*c),Math.max(y*a,y*c),z1);b.pen(st);const m=(a+c)/2,h=(c-a)/2;b.taper(x*m,y*m,h+.05,h+.05,h-.1,h-.1,z1,z1+.2)}}; // hoeksteunbeer met afdekking
-    hoek(1.02,1.86,.34,2.35);hoek(1.02,1.74,2.35,4.2);hoek(1.02,1.62,4.2,5.35);
-    for(let s=0;s<4;s++){const P=b.face(s*R,1.42);                 // eerste geleding: doorgang oost-west, daarboven drie hoge nissen
-      b.pen(br);if(s%2){b.arch(P,-1.02,1.02,.34,2.35,0,.5,.34,1.05,.3,{bk:dk,g:true});b.pen('#d9822b',MAT.glow);b.fbox(P,-.07,.07,.16,.29,1.2,1.42);b.pen('#5e4030');b.fbox(P,-.36,.36,.24,.3,.34,1.02)}else b.arch(P,-1.02,1.02,.34,2.35,0,.56,.34,1.1,1.42,{g:true});
-      b.pen(st);b.fbox(P,-1.02,1.02,-.09,.1,2.35,2.52);
-      for(let i=-1;i<2;i++){b.pen(br);b.arch(P,i*.68-.34,i*.68+.34,2.52,5.42,i*.68,.225,2.75,4.7,.2,{bk:bd,g:true});b.pen(st);b.fbox(P,i*.68-.035,i*.68+.035,.1,.2,2.75,4.85);b.fbox(P,i*.68-.225,i*.68+.225,.12,.2,3.75,3.84)}
-      b.pen(st);b.fbox(P,-1.02,1.02,-.08,.1,5.25,5.42);
-    }
-    b.pen(st);b.taper(0,0,1.55,1.55,1.8,1.8,5.36,5.56);b.box(-1.8,-1.8,5.56,1.8,1.8,5.68);b.rail(1.76,5.68,.34,9);for(const x of[-1,1])for(const y of[-1,1])b.pin(x*1.68,y*1.68,5.68,.12,.85);
-    hoek(.78,1.38,5.68,7.5);hoek(.78,1.28,7.5,9.0);
-    for(let s=0;s<4;s++){const P=b.face(s*R,1.1);                  // tweede geleding: galmgaten en de verlichte klok
-      b.pen(st);b.fbox(P,-.78,.78,-.07,.1,5.68,5.95);
-      for(let i=-1;i<2;i++){b.pen(br);b.arch(P,i*.52-.26,i*.52+.26,5.95,9.2,i*.52,.18,6.15,i?8.4:7.45,.24,{bk:i?dk:bd,g:true});b.pen(st);if(i)for(let k=0;k<5;k++)b.fbox(P,i*.52-.18,i*.52+.18,.1,.2,6.4+k*.42,6.49+k*.42)}
-      b.pen(dk);const c=8.42,sc=(r,e0,e1,h,m)=>{b.pen(h,m);const n=12,Q=(i,q,e)=>P(Math.cos(i/n*6.28319)*q,e,c+Math.sin(i/n*6.28319)*q);for(let i=0;i<n;i++){b.tri(P(0,e1,c),Q(i,r,e1),Q(i+1,r,e1));b.quad(Q(i,r,e0),Q(i+1,r,e0),Q(i+1,r,e1),Q(i,r,e1))}};
-      sc(.47,0,-.08,'#d9a63a',MAT.metal);sc(.38,-.08,-.12,'#e8a548',MAT.glow);b.pen(dk);b.fbox(P,-.035,.035,-.16,-.12,c-.02,c+.3);b.fbox(P,-.02,.2,-.16,-.12,c-.035,c+.035);
-      b.pen(st);b.fbox(P,-.78,.78,-.08,.1,9.05,9.2)}
-    b.pen(st);b.taper(0,0,1.2,1.2,1.46,1.46,9.14,9.34);b.box(-1.46,-1.46,9.34,1.46,1.46,9.46);b.rail(1.42,9.46,.32,7);for(const x of[-1,1])for(const y of[-1,1])b.pin(x*1.35,y*1.35,9.46,.11,.95);
-    for(let s=0;s<8;s++){const a=s*.7854,P=b.face(a,.9);           // lantaarn: open, je kijkt erdoorheen
-      b.pen(st);b.arch(P,-.373,.373,9.46,12.12,0,.225,9.95,11.35,.16,{two:true,g:true});b.pen(sl);b.fbox(P,-.225,.225,.04,.12,10.72,10.81);
-      const x=Math.cos(a+.3927)*.98,y=Math.sin(a+.3927)*.98;b.pen(st);b.cyl(x,y,9.46,12.05,.12,.1,6);b.cyl(x,y,12.05,12.75,.13,0,6)}
-    b.pen('#d9822b',MAT.glow);b.cyl(0,0,9.46,9.8,.3,.16,8);
-    b.pen(st);b.cyl(0,0,12.12,12.26,1.06,1.06,8);
-    b.pen('#5d6b7c');b.lathe(0,0,[[.86,12.26],[.6,12.6],[.36,13.05],[.13,13.55],[0.02,13.7]],8);
-    b.pen('#ffce4a',MAT.metal);b.ball(0,0,13.68,.12,8,5);b.bar([0,0,13.7],[0,0,14.25],.035);b.fbox(b.face(.6,0),-.26,.24,-.025,.025,14.0,14.18);
+  Dom(b){ // Domtoren van Utrecht op schaal: vierkanten van 38,6 en 29,5 m, lantaarn 26 m, top 112,3 m; 1 m = .132 eenheid. De twee vierkanten zijn bruingrijs, de lantaarn is bijna wit
+    const mu='#877e78',ni='#52474a',bd='#bdb6aa',la='#bfbab0',ls='#a19c94',dk='#332a35',R=1.5708,A=1.3,B=1.11,C=.92,Z1=5.1,Z2=8.99,Z3=12.4,W3=.866*2;b.turn(.38);
+    b.pen('#a89a86');b.box(-1.95,-1.95,-1.5,1.95,1.95,.06,'#b9ab94');
+    const nis=(P,u0,u1,z0,z1,w,zb,top,d,bk)=>b.arch(P,u0,u1,z0,z1,(u0+u1)/2,w,zb,top-w*W3,d,{bk,g:true}); // muurvak met spitsboognis; top = punt van de boog
+    const tracering=(P,w,zb,top,e,k,trans)=>{const zs=top-w*W3,r=w*.5,c=zs+w*.52,Q=(i,q,f)=>P(Math.cos(i*.7854)*q,f,c+Math.sin(i*.7854)*q); // stijlen, dwarsregels en een open rozet in de punt
+      for(const u of[-w/3,w/3])b.fbox(P,u-k,u+k,e,e+.06,zb,zs+.02);for(const z of trans)b.fbox(P,-w,w,e,e+.06,z-k,z+k);b.fbox(P,-w,w,e,e+.06,zs-k,zs+k*1.4);
+      for(let i=0;i<8;i++){b.quad(Q(i,r*.62,e),Q(i+1,r*.62,e),Q(i+1,r*1.12,e),Q(i,r*1.12,e));b.quad(Q(i,r*.62,e),Q(i+1,r*.62,e),Q(i+1,r*.62,e+.06),Q(i,r*.62,e+.06))}};
+    const omloop=(h,z,k,m)=>{b.pen(bd);b.taper(0,0,h-.08,h-.08,h,h,z-.14,z-.04);b.box(-h,-h,z-.04,h,h,z+.02);b.rail(h-.02,z+.02,k,m);
+      for(const x of[-1,1])for(const y of[-1,1])b.pin(x*(h-.06),y*(h-.06),z,.075,k*2);
+      for(let s=0;s<4;s++){const P=b.face(s*R,h-.06);for(const u of[-.5,0,.5]){const p=P(u*h,0,z);b.pin(p[0],p[1],z+k*.7,.04,k*.75)}}};
+    const N=[[-1.3,-1,.085],[-1,-.5,.165],[-.5,0,.165],[0,.5,.165],[.5,1,.165],[1,1.3,.085]],O=[[-1.3,-1,.085],[-1,-.4,.2],[-.4,.4,.29],[.4,1,.2],[1,1.3,.085]]; // vakken: dichte kant en poortkant
+    for(let s=0;s<4;s++){const P=b.face(s*R,A),poort=s%2===0;    // eerste vierkant: gladde voet, daarboven twee rijen hoge nissen; de doorgang loopt van oost naar west
+      for(const[u0,u1,w]of poort?O:N){const mid=poort&&u0===-.4;b.pen(mu);
+        if(mid){b.arch(P,u0,u1,.06,3.16,0,w,.06,3.02-w*W3,.16,{g:true});b.pen(ni);b.arch(b.face(s*R,A-.16),-w,w,.06,3.16,0,.21,.06,.86,A-.16,{g:true})}
+        else{b.wall(P,u0,u1,.06,1.4,0);nis(P,u0,u1,1.4,3.16,w,1.52,3.02,.15,ni)}
+        b.pen(mu);nis(P,u0,u1,3.16,4.98,w,3.32,4.84,.15,ni)}
+      b.pen(bd);b.fbox(P,-A-.03,A+.03,-.035,.02,3.12,3.2);for(const[x,y]of poort?[[-A-.06,-.3],[.3,A+.06]]:[[-A-.06,A+.06]]){b.pen(ls);b.fbox(P,x,y,-.06,.02,.06,.5)}}
+    omloop(1.38,Z1,.34,13);
+    for(let s=0;s<4;s++){const P=b.face(s*R,B);                    // tweede vierkant: drie nissen over bijna de volle hoogte, in de middelste galmgaten met de kleine klok
+      b.pen(mu);nis(P,-B,-.33,Z1,8.86,.21,5.36,8.56,.2,ni);nis(P,.33,B,Z1,8.86,.21,5.36,8.56,.2,ni);nis(P,-.33,.33,Z1,8.86,.225,5.36,8.56,.32,dk);
+      b.pen(bd);tracering(P,.225,5.36,8.56,.1,.022,[5.62,5.88,6.14,6.4]);
+      const c=6.8,schijf=(r,e,h,m)=>{b.pen(h,m);for(let i=0;i<12;i++){const q=j=>P(Math.cos(j*.5236)*r,e,c+Math.sin(j*.5236)*r);b.tri(P(0,e,c),q(i),q(i+1))}};
+      b.fbox(P,-.225,.225,.04,.16,c-.25,c+.25);schijf(.205,.035,'#d9a63a',MAT.metal);schijf(.165,.03,'#e8c48a',MAT.glow);b.pen(dk);b.fbox(P,-.018,.018,.015,.025,c-.02,c+.14);b.fbox(P,-.02,.1,.015,.025,c-.018,c+.018)}
+    omloop(1.18,Z2,.32,11);
+    const hk=C/Math.cos(.3927),h8=C*Math.tan(.3927),acht=r=>[...Array(8)].map((_,i)=>[Math.cos((i+.5)*.7854)*r,Math.sin((i+.5)*.7854)*r]);
+    for(let s=0;s<8;s++){const P=b.face(s*.7854,C),p=acht(hk)[s];  // lantaarn: acht hoge open ramen waar je doorheen kijkt, elk met een puntgevel
+      b.pen(la);b.arch(P,-h8,h8,Z2,Z3,0,.285,9.3,12.25-.285*W3,.13,{two:true,g:true});tracering(P,.285,9.3,12.25,.03,.018,[10.1,10.85]);
+      b.tri(P(-h8,-.01,Z3),P(h8,-.01,Z3),P(0,-.01,Z3+.55));b.pen(ls);for(const u of[-h8,h8])b.quad(P(u,-.01,Z3),P(0,-.01,Z3+.55),P(0,.5,Z3+.55),P(u,.2,Z3));
+      b.pen(la);b.cyl(p[0],p[1],Z2,Z3+.02,.065,.055,6);b.cyl(p[0],p[1],Z3+.02,Z3+.42,.08,0,6)}
+    b.pen('#6a5a3e',MAT.metal);b.cyl(0,0,Z2,11.9,.05,.05,6);for(const[z,r]of[[10.3,.2],[11.05,.17],[11.6,.13]])b.cyl(0,0,z,z+r*1.5,r,r*.5,8); // klokken van het carillon
+    b.pen('#d9822b',MAT.glow);b.cyl(0,0,Z2,Z2+.22,.2,.12,8);
+    b.pen('#66717d');b.slab(acht(hk-.04),Z3,Z3+.95,.22);b.pen(la);b.cyl(0,0,Z3+.93,Z3+1.1,.2,.16,8);b.pen('#66717d');b.cyl(0,0,Z3+1.1,Z3+1.5,.13,.03,8); // laag dak tussen de puntgevels
+    b.pen('#ffce4a',MAT.metal);b.ball(0,0,Z3+1.55,.08,8,5);b.bar([0,0,Z3+1.5],[0,0,14.8],.025);b.fbox(b.face(.6,0),-.2,.18,-.02,.02,14.42,14.62); // windvaan met Sint-Maarten
   },
   Rome(b){ // Colosseum: ellips van 36 vakken; de buitenring is aan een kant afgebrokkeld
     const st='#c7af85',sh='#a58c66',dk='#402e2b',in_='#b39a73',N=36,A=5,B=4.15;b.turn(2.0);
