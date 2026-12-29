@@ -3,9 +3,10 @@
 'use strict';
 /* ---------- profiel: localStorage 'chopper-pil-<NAAM>' ----------
    leer = sterren vliegschool per kaart · srs = herhalen {kaart|item:[bakje, dag dat hij terugkomt, aantal fout]} · st = stempels {land:datum}
-   hl, kl, sk = verdiende heli's, kleuren en stickers · mis = bezorgde pakketten · dg = [laatste speeldag, aantal speeldagen] · wt = hoe vaak een weetje is gezien */
+   hl, kl, sk = verdiende heli's, kleuren en stickers · mis = bezorgde pakketten · dg = [laatste speeldag, aantal speeldagen] · wt = hoe vaak een weetje is gezien
+   komp, kdraai = kompaspijl en meedraaien (kompas.js) */
 let P=null;
-const leegP=()=>({v:1,leer:{},srs:{},st:{},hl:['wolf'],kl:[],sk:[],heli:'wolf',stk:'',kleur:'',mis:0,dg:[0,0],wt:{},lees:false,kroon:0,reeks:0,huis:0,zee:0});
+const leegP=()=>({v:1,leer:{},srs:{},st:{},hl:['wolf'],kl:[],sk:[],heli:'wolf',stk:'',kleur:'',mis:0,dg:[0,0],wt:{},lees:false,kroon:0,reeks:0,huis:0,zee:0,komp:'hulp',kdraai:true});
 const pKey=n=>'pil-'+(n||'PILOOT'),bewaar=()=>store.set(pKey(pilot),P);
 const kleurOk=c=>COLS.some(k=>k[1]===c)||KLEURX.some(k=>k[1]===c&&P.kl.includes(c));
 function migreer(){ // eenmalig: sterren waren van iedereen samen. Alle bekende piloten krijgen een kopie, zodat niemand iets kwijtraakt; de oude sleutels blijven staan
