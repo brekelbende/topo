@@ -82,6 +82,12 @@ body{display:grid;place-items:center;font-family:"Press Start 2P",ui-monospace,M
 #tLand{right:calc(var(--u)*60);bottom:calc(var(--u)*5);width:calc(var(--u)*50);height:calc(var(--u)*20);box-sizing:border-box;border-color:#ffd23e;color:#ffd23e;font-size:calc(var(--u)*6);padding:0}
 #tTurbo{right:calc(var(--u)*6);bottom:calc(var(--u)*5);width:calc(var(--u)*50);height:calc(var(--u)*20);box-sizing:border-box;font-size:calc(var(--u)*5);padding:0}#tTurbo.leeg{opacity:.35}
 #tPause{left:50%;top:calc(var(--u)*5);transform:translateX(-50%);min-width:0;padding:calc(var(--u)*2.4) calc(var(--u)*4)}
+#tBoven{left:calc(var(--u)*6);bottom:calc(var(--u)*92);width:calc(var(--u)*56);height:calc(var(--u)*17);padding:0}
+/* Rondvlucht (rondvlucht.js): alleen naam, kaart, kompas en een rij knoppen */
+#rond{position:absolute;left:calc(var(--u)*5);bottom:calc(var(--u)*5);display:none;gap:calc(var(--u)*2);pointer-events:auto}
+#rond button.b{font-size:calc(var(--u)*4);padding:calc(var(--u)*2.6) calc(var(--u)*3)}#rond button:disabled{opacity:.4;cursor:default}
+.rond #rond{display:flex}.rond #stats,.rond #gauge,.rond #touch{display:none}
+#mName .code{font-size:calc(var(--u)*5);min-width:calc(var(--u)*10);margin-right:calc(var(--u)*2.4);vertical-align:middle;text-shadow:none}
 /* schermen */
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*5);pointer-events:auto;text-align:center}
 .dim{background:rgba(10,4,30,.62)}
@@ -155,7 +161,7 @@ button.stk:focus-visible,button.stp:focus-visible{outline:calc(var(--u)*.8) soli
 #fxL button[aria-pressed="true"]{border-color:#8fe9ff}#fxL button[aria-pressed="true"] i{background:#7dff8a;color:#123a2e}
 #fxL button:focus-visible,#fxL button:hover{outline:calc(var(--u)*.8) solid #ffd23e}
 #fxD{font-size:calc(var(--u)*3.2);line-height:1.6;color:#8fe9ff;height:calc(var(--u)*17);overflow:hidden}
-#fxP .row{justify-content:space-between}#fxP .row button{font-size:calc(var(--u)*3.8);padding:calc(var(--u)*2.8) calc(var(--u)*3)}
+#fxK{flex-wrap:nowrap;gap:calc(var(--u)*2)}#fxP .row{justify-content:space-between}#fxP .row button{font-size:calc(var(--u)*3.8);padding:calc(var(--u)*2.8) calc(var(--u)*3)}#fxP #fxK button{font-size:calc(var(--u)*3);padding:calc(var(--u)*2.8) calc(var(--u)*2)}
 /* Vliegschool: 2D-kaart links, werkblad/quiz rechts */
 button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
 .medal{display:inline-block;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);margin-left:calc(var(--u)*1.6);vertical-align:middle;background:#ffd23e;border:calc(var(--u)*.6) solid #ff2e88;box-shadow:calc(var(--u)*.5) calc(var(--u)*.5) 0 #000}
@@ -220,7 +226,7 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
 #sEnd .brv{font-size:calc(var(--u)*6.4);color:#24153f;background:#ffd23e;padding:calc(var(--u)*2.4) calc(var(--u)*4);border:calc(var(--u)*.8) solid #ff2e88;box-shadow:calc(var(--u)*1.2) calc(var(--u)*1.2) 0 #000;animation:pop .3s steps(4),glim 1.6s steps(2) infinite}
 #sEnd .cf{position:absolute;top:-4%;width:calc(var(--u)*1.6);height:calc(var(--u)*1.1);animation:cf 2.2s steps(22) forwards;pointer-events:none}
 @keyframes cf{to{transform:translate(var(--dx),calc(var(--u)*240)) rotate(720deg)}}
-@media (pointer:coarse){#sList button{min-height:calc(var(--u)*14.5)}#sCtl button.b,#sNm button.b{height:calc(var(--u)*15.5);min-width:calc(var(--u)*15.5)}#sMap{cursor:default}
+@media (pointer:coarse){#rond button.b{min-height:calc(var(--u)*17)}#sList button{min-height:calc(var(--u)*14.5)}#sCtl button.b,#sNm button.b{height:calc(var(--u)*15.5);min-width:calc(var(--u)*15.5)}#sMap{cursor:default}
   .chips button.b{padding:calc(var(--u)*3) calc(var(--u)*2.4)}.tabs button.b,.sq-row button.b,#sTop button.b,#sEnd button.b{min-height:calc(var(--u)*16)}}
 </style>
 </head>
@@ -239,11 +245,13 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
     <div id="gauge" class="sh">KM/U <b id="gSpd">0</b><br>HOOGTE <b id="gAlt">0</b><br>TURBO <span id="tBar"><i></i></span></div>
     <canvas id="komp" hidden></canvas>
     <div id="banner" class="sh" hidden></div><div id="weet" hidden></div>
-    <div id="mapwrap" title="Kaart groter/kleiner (M)"><canvas id="map"></canvas><div id="maphint" class="sh">M = KAART</div></div>
+    <div id="mapwrap" title="Kaart groter/kleiner (M)"><canvas id="map"></canvas><div id="maphint" class="sh">M = KAART · B = VAN BOVEN</div></div>
+    <div id="rond"><button class="b" id="rVorige">VORIGE</button><button class="b" id="rHalt">PAUZE</button><button class="b" id="rVolg">VOLGENDE</button><button class="b" id="rBoven">VAN BOVEN</button><button class="b" id="rStop">STOPPEN</button></div>
   </div>
   <div class="layer" id="touch" hidden>
     <div id="stick"><div id="knob"></div></div>
     <button class="tb" id="tLand">LAND</button><button class="tb" id="tTurbo">TURBO</button>
+    <button class="tb" id="tBoven">VAN BOVEN</button>
     <button class="tb" id="tPause" aria-label="Pauze">II</button>
   </div>
   <div class="screen" id="load"><div class="tag">KAART WORDT GEBOUWD…</div><div class="bar"><i></i></div></div>
@@ -266,11 +274,11 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
     <div class="kz"><div class="lbl">STAND</div><div class="row" id="mModes"></div></div>
     <div class="kz"><div class="lbl">MOEILIJKHEID</div><div class="row" id="mDiffs"></div></div>
     <div id="levels"></div>
-    <div class="row"><button class="b school" id="mSchool">VLIEGSCHOOL</button><button class="b school" id="mRep" hidden></button><button class="b" id="mHangar">HANGAR</button><button class="b" id="mPilot">PILOOT</button><button class="b" id="mFx">INSTELLINGEN</button><button class="b" id="mSound">GELUID: AAN</button><button class="b" id="mFs">VOLLEDIG SCHERM</button></div>
-    <div class="keys" id="kKey">PIJLTJES = VLIEGEN · W/S = HOGER/LAGER · SHIFT = TURBO<br>SPATIE = LANDEN · M = KAART · P = PAUZE · ESC = MENU<span id="kFs"> · F = VOLLEDIG SCHERM</span></div><div class="keys" id="kPad" hidden></div>
+    <div class="row"><button class="b school" id="mRond">RONDVLUCHT</button><button class="b school" id="mSchool">VLIEGSCHOOL</button><button class="b school" id="mRep" hidden></button><button class="b" id="mHangar">HANGAR</button><button class="b" id="mPilot">PILOOT</button><button class="b" id="mFx">INSTELLINGEN</button><button class="b" id="mSound">GELUID: AAN</button><button class="b" id="mFs">VOLLEDIG SCHERM</button></div>
+    <div class="keys" id="kKey">PIJLTJES = VLIEGEN · W/S = HOGER/LAGER · SHIFT = TURBO<br>SPATIE = LANDEN · M = KAART · B = VAN BOVEN · P = PAUZE · ESC = MENU<span id="kFs"> · F = VOLLEDIG SCHERM</span></div><div class="keys" id="kPad" hidden></div>
   </div>
   <div class="screen dim" id="pause" hidden><div class="h sh">PAUZE</div><div class="row"><button class="b go" id="pGo">VERDER</button><button class="b" id="pFx">INSTELLINGEN</button><button class="b" id="pMenu">MENU</button></div></div>
-  <div class="screen" id="fx" hidden><div id="fxP"><div class="top"><div class="h sh">INSTELLINGEN</div><div id="fxStat"></div></div><div id="fxL"></div><div class="row" id="fxK"><button class="b" id="kKomp"></button><button class="b" id="kDraai"></button></div><div id="fxD"></div>
+  <div class="screen" id="fx" hidden><div id="fxP"><div class="top"><div class="h sh">INSTELLINGEN</div><div id="fxStat"></div></div><div id="fxL"></div><div class="row" id="fxK"><button class="b" id="kKomp"></button><button class="b" id="kDraai"></button><button class="b" id="kZon"></button></div><div id="fxD"></div>
     <div class="row"><button class="b" id="fxOn">ALLES AAN</button><button class="b" id="fxOff">ALLES UIT</button><button class="b go" id="fxOk">KLAAR</button></div></div></div>
   <div class="screen dim" id="over" hidden></div>
   <div class="screen" id="school" hidden>
@@ -303,6 +311,9 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
 <script src="weetjes.js"></script>
 <script src="beloning.js"></script>
 <script src="kompas.js"></script>
+<script src="zon.js"></script>
+<script src="boven.js"></script>
+<script src="rondvlucht.js"></script>
 <script>
 'use strict';
 const RADAR=true; // minikaart als rond radarscherm; false = rechthoekige atlas-minikaart
@@ -899,7 +910,7 @@ function buildSprites(){
 const scr=$('scr'),sctx=scr.getContext('2d');sctx.imageSmoothingEnabled=false;
 const img=sctx.createImageData(RW,RH),fb=new Uint32Array(img.data.buffer),zb=new Float32Array(RW*RH),ybuf=new Int32Array(RW),hzc=new Int32Array(RW);
 const FAR=440,FOG0=90,MIPZ=70,NEARB=40;
-const cam={x:0,y:0,h:10,phi:0,hz:78,roll:0};
+const cam={x:0,y:0,h:10,phi:0,hz:78,roll:0,pit:0,bo:0}; // pit, bo: bovenaanzicht (boven.js)
 function fogMix(c,fi){const q=256-fi;return(255<<24|(((c>>16&255)*q+FOG[2]*fi)>>8)<<16|(((c>>8&255)*q+FOG[1]*fi)>>8)<<8|(((c&255)*q+FOG[0]*fi)>>8))>>>0}
 function renderWorld(time){
   const phi=cam.phi,fx=Math.sin(phi),fy=-Math.cos(phi),rx=Math.cos(phi),ry=Math.sin(phi),camx=cam.x,camy=cam.y,camh=cam.h;
@@ -1179,7 +1190,7 @@ const DIFFS={makkelijk:{n:'MAKKELIJK',start:100,bonus:1.3,hint:.6,straf:0},norma
 let diffK=DIFFS[store.get('diff')]?store.get('diff'):'normaal';
 const TURBO_SEC=6,TURBO_FILL=20,TURBO_MIN=.15; // tank: 6 s turbo, in 20 s vanzelf weer vol, na leeg pas weer aan vanaf 15%
 const sKey=(id,mode)=>id+'|'+mode+(diffK==='normaal'?'':'|'+diffK),scoreKey=()=>sKey(game.niveau.id,game.mode); // normaal houdt de oude sleutel
-function show(id){leesStop();['load','title','pilot','menu','pause','over','school','fx','hangar'].forEach(s=>$(s).hidden=s!==id);$('hud').hidden=!(state==='play'||state==='pause');$('touch').hidden=!(isTouch&&state==='play')}
+function show(id){leesStop();['load','title','pilot','menu','pause','over','school','fx','hangar'].forEach(s=>$(s).hidden=s!==id);$('hud').hidden=!(state==='play'||state==='pause');$('touch').hidden=!(isTouch&&state==='play');$('stage').classList.toggle('rond',isRond())}
 function banner(txt,sub,cls,dur){const b=$('banner');b.hidden=false;b.className='sh pop '+cls;b.innerHTML=txt+(sub?'<small>'+sub+'</small>':'');void b.offsetWidth;game.bannerT=dur}
 function startGame(niveau){
   audioInit();$('banner').hidden=true;
@@ -1268,6 +1279,7 @@ function updateHud(){
   else{const n=game.leg?2:1;$('sTime').textContent=Math.floor(Math.min(game.max-1,game.done)/n)+1+'/'+game.max/n;$('sTimeBox').classList.remove('low')}
 }
 function stepGame(dt,time){
+  if(game.mode==='rond')return rondStap(dt);
   const L=game.land,wtr=!!L&&L.ph!=='up'&&onWater(heli.x,heli.y); // landen op zee, meer of rivier: op de drijvers
   const tOn=input.turbo&&input.thr>0&&!L&&!game.tLock; // turbo echt aan: alleen dan loopt de tank leeg
   if(tOn){game.tank-=dt/TURBO_SEC;if(game.tank<=0){game.tank=0;game.tLock=true}}
@@ -1297,7 +1309,7 @@ function stepGame(dt,time){
   $('tBar').firstChild.style.width=Math.ceil(game.tank*15)/15*100+'%';$('tBar').classList.toggle('leeg',game.tLock);$('tTurbo').classList.toggle('leeg',game.tLock);
   if(game.mode==='arcade')$('sTime').textContent=Math.ceil(game.time),$('sTimeBox').classList.toggle('low',game.time<=10);
 }
-function tryLand(){if(state!=='play')return;const L=game.land;if(L){if(L.ph==='wait'&&L.wacht&&L.t>.5){L.t=99;leesStop()}return} // weetje gelezen: meteen verder
+function tryLand(){if(state!=='play'||isRond())return;const L=game.land;if(L){if(L.ph==='wait'&&L.wacht&&L.t>.5){L.t=99;leesStop()}return} // weetje gelezen: meteen verder
   game.land={ph:'down',t:0,next:false};sfx('land')}
 function attract(dt,time){ // automatische vlucht achter titel/menu
   attractT+=dt;const cx=W*.5-heli.x,cy=H*.5-heli.y,far=Math.hypot(cx,cy)>Math.min(W,H)*.36;
@@ -1347,7 +1359,7 @@ function loadSet(k,then){state='load';show('load');setTimeout(()=>{useSet(k);con
 function pause(on){if(on&&state==='play'){state='pause';show('pause');$('pGo').focus();if(rotG)rotG.gain.value=0;bgm.pause()}else if(!on&&state==='pause'){state='play';show(null);last=performance.now();if(musicOn)bgmPlay()}}
 
 /* ================= Instellingen: elk beeldeffect apart aan/uit (gfx.js), onthouden onder 'fx' ================= */
-function openFx(from){fxFrom=from;state='fx';sfx('blip');fxList();kompSync();show('fx');$('fxL').firstChild.focus();fxInfo(0)}
+function openFx(from){fxFrom=from;state='fx';sfx('blip');fxList();kompSync();zonSync();show('fx');$('fxL').firstChild.focus();fxInfo(0)}
 function closeFx(){sfx('blip');if(fxFrom==='pause'){state='pause';show('pause');$('pFx').focus()}else{openMenu();$('mFx').focus()}}
 function fxInfo(i){$('fxD').textContent=GFX.ok||FXLIST[i][0]==='part'?FXLIST[i][2]:'Dit apparaat kan alleen DEELTJES tonen. De rest heeft WebGL2 nodig (grafische chip).'}
 function fxList(){
@@ -1356,18 +1368,18 @@ function fxList(){
     b.onclick=()=>{GFX.set(k,!GFX.fx[k]);sfx('blip');fxSync();fxInfo(i)};L.appendChild(b)});
   fxSync();
 }
-function fxSync(){FXLIST.forEach(([k])=>{const b=$('fx-'+k),on=GFX.fx[k];b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'AAN':'UIT'})}
+function fxSync(){FXLIST.forEach(([k])=>{const b=$('fx-'+k),on=GFX.fx[k];b.setAttribute('aria-pressed',on);b.lastChild.textContent=on?'AAN':'UIT'});zonSync()}
 function fxKey(e){ // pijltjes lopen door drie kolommen van 9; daaronder het kompas en de knoppenrij
   if(e.key==='Escape'){e.preventDefault();return closeFx()}
   if(!e.key.startsWith('Arrow'))return;e.preventDefault();
-  const l=[...$('fxL').children],r=[$('fxOn'),$('fxOff'),$('fxOk')],q=[$('kKomp'),$('kDraai')],a=document.activeElement,i=l.indexOf(a),j=r.indexOf(a),h=q.indexOf(a),k=e.key.slice(5);let t;
+  const l=[...$('fxL').children],r=[$('fxOn'),$('fxOff'),$('fxOk')],q=[$('kKomp'),$('kDraai'),$('kZon')],a=document.activeElement,i=l.indexOf(a),j=r.indexOf(a),h=q.indexOf(a),k=e.key.slice(5);let t;
   const n=9,m=l.length-1; // drie kolommen van n
-  if(i>=0)t=k==='Down'?(i%n===n-1||i===m?q[i<n?0:1]:l[i+1]):k==='Up'?(i%n?l[i-1]:r[Math.min(2,i/n|0)]):k==='Right'?l[i+n>m?i%n:i+n]:l[i<n?Math.min(m,i+n*2):i-n];
-  else if(h>=0)t=k==='Up'?l[Math.min(m,h*2*n+n-1)]:k==='Down'?r[h*2]:q[1-h];
-  else if(j>=0)t=k==='Up'?q[j?1:0]:k==='Down'?l[j*n]:r[(j+(k==='Right'?1:2))%3];
+  if(i>=0)t=k==='Down'?(i%n===n-1||i===m?q[i/n|0]:l[i+1]):k==='Up'?(i%n?l[i-1]:r[Math.min(2,i/n|0)]):k==='Right'?l[i+n>m?i%n:i+n]:l[i<n?Math.min(m,i+n*2):i-n];
+  else if(h>=0)t=k==='Up'?l[Math.min(m,h*n+n-1)]:k==='Down'?r[h]:q[(h+(k==='Right'?1:2))%3];
+  else if(j>=0)t=k==='Up'?q[j]:k==='Down'?l[j*n]:r[(j+(k==='Right'?1:2))%3];
   (t||l[0]).focus();
 }
-kompUI();$('mFx').onclick=()=>openFx('menu');$('pFx').onclick=()=>openFx('pause');$('fxOk').onclick=closeFx;
+kompUI();zonUI();rondUI();$('mFx').onclick=()=>openFx('menu');$('pFx').onclick=()=>openFx('pause');$('fxOk').onclick=closeFx;
 $('fxOn').onclick=()=>{GFX.set('*',true);sfx('blip');fxSync()};$('fxOff').onclick=()=>{GFX.set('*',false);sfx('blip');fxSync()};
 
 /* ================= Vliegschool: de kaart leren (2D) + WAT IS DIT? / WAAR LIGT…? ================= */
@@ -1656,7 +1668,8 @@ addEventListener('keydown',e=>{
     if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();bs[(i+1)%bs.length].focus()}else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}
     if(e.key==='Escape'&&state==='over')openMenu();return}
   if(state==='play'){
-    if(e.code==='Space'){tryLand()}else if(e.code==='KeyM')toggleMap();else if(e.code==='KeyP')pause(true);else if(e.key==='Escape')openMenu();
+    if(isRond())return rondKey(e);
+    if(e.code==='KeyB')bovenWissel();else if(e.code==='Space'){tryLand()}else if(e.code==='KeyM')toggleMap();else if(e.code==='KeyP')pause(true);else if(e.key==='Escape')openMenu();
   }else if(state==='pause'){if(e.code==='KeyP'||e.key==='Escape')pause(false)}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
@@ -1719,9 +1732,9 @@ function padRumble(ms){const v=pad.use&&pad.gp&&pad.gp.vibrationActuator;if(v&&v
 function padUse(on){if(pad.use===on)return;pad.use=on;pad.ed=-1;$('stage').classList.toggle('pad',on);$('pName').inputMode=on?'none':'';padSync();if(on)padFocus()}
 function padSync(){ // uitleg op het scherm: knoppen van de controller of toetsen
   const u=pad.use,L=pad.L,Q=SC.Q,f=$('sFb');
-  $('tPress').textContent=u?'DRUK OP '+L[0]:'DRUK OP SPATIE OF TIK';$('maphint').textContent=(u?L[3]:'M')+' = KAART';$('maphint').hidden=mapBig||isTouch&&!u;
+  $('tPress').textContent=u?'DRUK OP '+L[0]:'DRUK OP SPATIE OF TIK';$('maphint').textContent=u?L[3]+' = KAART · R3 = VAN BOVEN':'M = KAART · B = VAN BOVEN';$('maphint').hidden=mapBig||isTouch&&!u;
   $('pLbl').textContent=!u?'JE NAAM':pad.ed<0?'JE NAAM · '+L[0]+' = LETTERS KIEZEN':'OMHOOG/OMLAAG = LETTER · RECHTS = VOLGENDE · '+L[2]+' = WIS · '+L[0]+' = KLAAR';
-  $('kKey').hidden=u;$('kPad').hidden=!u;$('kPad').innerHTML='STICK = VLIEGEN · '+L[4]+' = HOGER/LAGER · '+L[2]+' = TURBO · '+L[0]+' = LANDEN<br>'+L[3]+' = KAART · '+L[5]+' = PAUZE · '+L[6]+' = GELUID · '+L[1]+' = TERUG';
+  $('kKey').hidden=u;$('kPad').hidden=!u;$('kPad').innerHTML='STICK = VLIEGEN · '+L[4]+' = HOGER/LAGER · '+L[2]+' = TURBO · '+L[0]+' = LANDEN<br>'+L[3]+' = KAART · R3 (STICK INDRUKKEN) = VAN BOVEN<br>'+L[5]+' = PAUZE · '+L[6]+' = GELUID · '+L[1]+' = TERUG';
   if(state==='school'&&SC.mode==='leer'&&!SC.sel)sInfo(null,sTipL());if(f&&Q&&!Q.locked)f.innerHTML=sTipQ(Q.kind==='noem');
 }
 const padRoot=()=>state==='school'&&!$('sEnd').hidden?$('sEnd'):$(state);
@@ -1789,7 +1802,7 @@ function padTick(now,ms){
   if(!d){pad.dir=0;pad.wait=false}else if(!pad.wait){if(d!==pad.dir){pad.dir=go=d;pad.rep=now+380}else if(now>=pad.rep){go=d;pad.rep=now+110}}
   if(now<pad.free||state==='load')return;
   if(hit&256)setMute(!muted);
-  if(state==='play'){if(hit&1)tryLand();if(hit&8||hit&2&&mapBig)toggleMap();else if(hit&(2|512))pause(true);return}
+  if(state==='play'){if(isRond())return rondPad(hit,go);if(hit&2048)bovenWissel();if(hit&1)tryLand();if(hit&8||hit&2&&mapBig)toggleMap();else if(hit&(2|512))pause(true);return}
   if(!pad.use)return;
   if(state==='title'){if(hit&(1|512)){sfx('blip');openPilot()}return}
   if(state==='school'&&SC.tv&&SC.mode!=='einde'){const dt=Math.min(ms,50)/1000,z=padTr(g.buttons[7])-padTr(g.buttons[6]);
@@ -1814,11 +1827,12 @@ function frame(now){
   GFX.tick(ms);
   if(state==='play'){readInput();stepGame(dt,time)}else if(!still)attract(dt,time);
   const t0=performance.now();
-  const mooi=GFX.on;if(mooi)GFX.scene(time);else renderWorld(time);
-  drawHeli(time);GFX.particles(still?Math.min(ms/1000,.05):dt,time);
+  bovenCam(dt);const mooi=GFX.on;if(mooi)GFX.scene(time);else if(cam.bo)renderBoven(time);else renderWorld(time);
+  if(cam.bo){bovenHeli(time);bovenLaag(time)}else drawHeli(time);GFX.particles(still?Math.min(ms/1000,.05):dt,time);
   if(particles.length){for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.t-=dt;if(p.t<=0){particles.splice(i,1);continue}p.vy+=320*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;sctx.fillStyle=p.c;sctx.fillRect(p.x|0,p.y|0,3,2)}}
   if(flash>0){sctx.fillStyle='rgba(255,255,255,'+flash+')';sctx.fillRect(0,0,RW,RH);flash-=dt*1.6}
   if(mooi)GFX.present();
+  bovenUit();
   if(state==='fx')$('fxStat').innerHTML=(GFX.fps?GFX.fps+' BEELDEN/SEC':'METEN…')+'<br>'+(mooi?Math.round(RW*GFX.scale)+'X'+Math.round(RH*GFX.scale)+(GFX.eco?' SPAARSTAND':''):RW+'X'+RH+' KLASSIEK');
   if(state==='play'){drawMap(time);kompTeken(time)}else if(state==='school')sDraw(dt,time);
   perf.ms+=performance.now()-t0;perf.n++;

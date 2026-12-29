@@ -26,7 +26,7 @@ function kompTick(dt){
 function kompTeken(time){
   const cv=$('komp'),aan=P.komp!=='uit';if(cv.hidden===aan)kompSync();if(!aan)return;
   const n=Math.round(cv.clientWidth*Math.min(2,window.devicePixelRatio||1));if(!n)return;if(n!==KS.sz){KS.sz=n;cv.width=cv.height=n}
-  const c=cv.getContext('2d'),u=n/48,R=22*u,draai=P.kdraai?-heli.phi:0,tau=Math.PI*2; // 48 eenheden breed, gelijk aan --u
+  const c=cv.getContext('2d'),u=n/48,R=22*u,draai=P.kdraai?-kHoek(heli.phi)*(1-cam.bo):0,tau=Math.PI*2; // 48 eenheden breed, gelijk aan --u; van boven (cam.bo) staat noord altijd boven
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,n,n);c.translate(n/2,n/2);
   for(const[r,k]of[[23.6,'#24153f'],[22.9,'#ff2e88'],[22.1,'#ffd23e'],[21.3,'#24153f']]){c.fillStyle=k;c.beginPath();c.arc(0,0,r*u,0,tau);c.fill()}
   c.fillStyle='#04140e';c.beginPath();c.arc(0,0,20.2*u,0,tau);c.fill();
@@ -41,7 +41,7 @@ function kompTeken(time){
     c.globalAlpha=(time*4|0)%2?1:.45;c.strokeStyle='#7dff8a';c.lineWidth=2.2*u;c.beginPath();c.arc(0,0,11.4*u,0,tau);c.stroke();c.globalAlpha=1;
   }
   const h=k=>{c.beginPath();c.moveTo(0,-5.2*k);c.lineTo(3.2*k,4*k);c.lineTo(0,2*k);c.lineTo(-3.2*k,4*k);c.closePath()};
-  c.save();if(!P.kdraai)c.rotate(heli.phi);h(u);c.fillStyle=heliCol;c.fill();c.lineWidth=.9*u;c.strokeStyle='#fff';c.stroke();c.restore();
+  c.save();c.rotate(heli.phi+draai);h(u);c.fillStyle=heliCol;c.fill();c.lineWidth=.9*u;c.strokeStyle='#fff';c.stroke();c.restore();
   if(game.wp&&!KS.hier){
     const s=u*(KS.t<.4?1.9-KS.t*2.25:op?1:1+.09*Math.sin(time*7)); // springt in beeld, daarna rustig pulseren
     c.save();c.rotate(KS.hoek+draai);c.translate(0,-13*u);c.scale(s,s);c.beginPath();c.moveTo(0,-8);c.lineTo(6.4,.6);c.lineTo(2.5,.6);c.lineTo(2.5,5.4);c.lineTo(-2.5,5.4);c.lineTo(-2.5,.6);c.lineTo(-6.4,.6);c.closePath();
