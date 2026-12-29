@@ -838,7 +838,32 @@ const LANDMARKS={
    [[9,34,'#2f7fe0','#fff'],[17,28,'#3f9a4a','#f2c230'],[35,28,'#d83a3a','#fff'],[43,34,'#f08a24','#2f8f5a']].forEach(([x,t,a,b])=>{R(x-3,t,6,44-t,br);R(x+1,t,2,44-t,bd);ui(x,t-4,4,a,b)})}],
  Wenen:[56,58,8,(c,R)=>{const cx=28,cy=26,r=23;c.lineWidth=2.2;c.strokeStyle='#8a8296';c.beginPath();c.moveTo(cx,cy);c.lineTo(12,58);c.moveTo(cx,cy);c.lineTo(44,58);c.stroke(); // Reuzenrad
    c.strokeStyle='#c9c0de';c.beginPath();c.arc(cx,cy,r,0,7);for(let k=0;k<4;k++){const a=k*Math.PI/4;c.moveTo(cx-Math.cos(a)*r,cy-Math.sin(a)*r);c.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}c.stroke();
-   for(let k=0;k<12;k++){const a=k*Math.PI/6+.26;R(Math.round(cx+Math.cos(a)*r)-2,Math.round(cy+Math.sin(a)*r)-1,4,4,'#d83a3a')}R(cx-2,cy-2,4,4,'#ffd23e')}]
+   for(let k=0;k<12;k++){const a=k*Math.PI/6+.26;R(Math.round(cx+Math.cos(a)*r)-2,Math.round(cy+Math.sin(a)*r)-1,4,4,'#d83a3a')}R(cx-2,cy-2,4,4,'#ffd23e')}],
+ Bern:[44,72,6,(c,R)=>{const st='#a5a292',sh='#7f7d70',da='#8a4a38',dd='#6a382e',go='#ffd23e',dk='#33292f'; // Zytglogge
+   for(const x of[0,30]){R(x,56,14,16,'#97968a');for(let y=0;y<6;y++)R(x+(x?0:0),50+y,14,1,y%2?da:dd);[2,6,10].forEach(q=>{R(x+q,58,2,3,dk);R(x+q-1,65,4,7,dk)})} // huizen met arcades
+   R(14,40,16,32,st);R(27,40,3,32,sh);R(13,39,18,2,'#c4c0ae');for(let y=0;y<20;y++){const hw=Math.round(3+7*Math.pow(y/19,1.25));R(22-hw,20+y,hw*2,1,da);R(22+hw-3,20+y,3,1,dd)} // toren en uitwaaierend dak
+   R(20,14,4,6,'#5d6f66');R(21,15,2,4,dk);R(21,5,2,9,'#5d6f66');R(21,1,1,5,go);R(22,2,3,2,go);R(20,31,4,6,dd);R(21,33,2,3,dk);
+   c.fillStyle=go;c.beginPath();c.arc(22,47,6,0,7);c.fill();c.fillStyle=dk;c.beginPath();c.arc(22,47,5,0,7);c.fill();R(20,45,4,4,'#a04438');R(22,43,1,5,go);R(22,47,3,1,go); // grote klok
+   R(20,56,5,5,go);R(21,57,3,3,'#3d6a90');R(19,65,6,7,dk);R(20,64,4,1,dk)}],
+ Praag:[84,52,12,(c,R)=>{const st='#8d8072',sh='#6b6058',li='#a89c8c',dk='#3a3040',le='#464a5a',wig=(x,y,b,t,h)=>{for(let i=0;i<h;i++){const q=Math.round(b+(t-b)*(1-i/h));R(x-q,y+i,q*2,1,le)}}; // Karelsbrug met de Oude Stadsbrugtoren
+   R(16,47,48,5,'#4f8fb0');R(20,49,12,1,'#8fc4d8');R(40,50,14,1,'#8fc4d8');R(10,38,60,10,st);R(8,36,64,2,li);
+   for(let i=0;i<5;i++){const x=13+i*11;R(x+1,42,6,1,dk);R(x,43,8,5,dk);R(x+8,40,3,9,sh)}
+   for(let i=0;i<10;i++){R(18+i*5,33,2,3,sh);R(18+i*5,32,1,1,dk)}
+   R(4,18,9,34,st);R(11,18,2,34,sh);R(3,17,11,2,li);wig(8,6,5,2,11);R(14,26,6,26,st);R(15,40,4,12,dk);R(20,30,6,22,sh);for(let i=0;i<4;i++)R(20+(i>>1),29-i,6-(i>>1)*2,1,'#7a463a'); // Kleine Zijde
+   R(66,20,14,32,st);R(77,20,3,32,sh);R(65,18,16,3,li);wig(73,3,7,3,15);[64,79].forEach(x=>{R(x,11,3,8,sh);R(x+1,7,1,4,le)});R(70,1,1,3,'#ffd23e');R(75,1,1,3,'#ffd23e');
+   R(66,29,14,1,li);R(68,23,2,4,dk);R(72,23,2,4,dk);R(76,23,2,4,dk);R(69,31,3,5,dk);R(74,31,3,5,dk);R(70,42,6,10,dk);R(71,40,4,2,dk)}],
+ Bratislava:[76,46,12,(c,R)=>{const w='#d8d2c8',sh='#b3aca4',rf='#94503e',dk='#4a4552'; // Burcht met de Kroontoren links
+   for(let y=30;y<46;y++){const q=Math.round(29+(y-30)*.55);R(38-q,y,q*2,1,y%4===3?'#6f6a56':'#66753f')}R(8,29,60,3,'#9a9080');
+   R(14,15,48,15,w);R(14,15,48,1,sh);for(let y=0;y<5;y++)R(16+y,14-y,44-y*2,1,rf);
+   for(let x=26;x<54;x+=4)[17,21,25].forEach(y=>R(x,y,1,2,dk));
+   R(11,8,12,22,w);R(21,8,2,22,sh);for(let y=0;y<5;y++)R(12+y,7-y,10-y*2,1,rf);R(16,0,2,3,rf);[13,16,19].forEach(x=>[10,15,20,25].forEach(y=>R(x,y,1,2,dk)));
+   R(56,11,9,19,w);R(63,11,2,19,sh);for(let y=0;y<4;y++)R(57+y,10-y,7-y*2,1,rf);R(60,4,1,3,rf);[58,61].forEach(x=>[13,18,24].forEach(y=>R(x,y,1,2,dk)));R(37,25,3,5,dk)}],
+ Budapest:[96,44,12,(c,R)=>{const st='#c9bfae',sh='#a2988a',rf='#70463e',dk='#4a4250',sp=(x,y,w,t)=>{R(x,y,w,44-y,st);R(x+w-1,y,1,44-y,sh);for(let i=0;i<t;i++)R(x+(i*w/2/t|0),y-1-i,Math.max(1,w-2*(i*w/2/t|0)),1,rf)}; // Parlement aan de Donau
+   for(let y=0;y<5;y++)R(3+y,28-y,90-y*2,1,rf);R(2,29,92,15,st);R(2,34,92,1,sh);R(2,42,92,2,sh);
+   [18,64].forEach(x=>{R(x,24,14,20,st);for(let y=0;y<7;y++)R(x+1+(y>>1),23-y,12-(y>>1)*2,1,rf)});R(38,22,20,22,st);
+   for(let x=5;x<92;x+=4){R(x,30,1,3,dk);R(x,36,2,5,dk);R(x-2,26,1,3,st)}
+   [2,90,16,30,62,76].forEach((x,i)=>sp(x,i<2?25:21,3,i<2?6:8));sp(36,17,4,9);sp(56,17,4,9);
+   R(41,17,14,8,st);for(let x=42;x<54;x+=3)R(x,18,1,5,dk);for(let y=0;y<9;y++){const q=Math.round(7*Math.sqrt(1-y*y/88));R(48-q,16-y,q*2,1,rf);R(47,16-y,1,1,st)}R(46,5,4,3,st);R(47,1,2,4,rf);R(47,0,1,1,'#ffd23e')}]
 };
 function makeLandmark([w,h,uw,draw,beacon]){
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');

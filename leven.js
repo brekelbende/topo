@@ -56,7 +56,7 @@ const LEVEN=(()=>{
     let g0=99,g1=0,zee=0;for(let i=0;i<20;i++){const[u,v]=lus(o,i/20*TAU),g=ground(u,v);g0=Math.min(g0,g);g1=Math.max(g1,g);if(nat(u,v))zee++}
     if(g1-g0>7||x<-20||y<-20||x>FW-2*MG+20||y>FH-2*MG+20)return[];return[Object.assign(o,{z:g1+5.5+h(8)*5,n:5+(h(9)*4.99|0),wit:zee>6,f:h(10)*TAU})]}
   function wegen(c){ // zelfde stralen als stap 7 van buildWorld: alleen waar echt wegdek in de kaart staat, vanaf de rand van de bebouwing
-    const o=[],w=rgb(...PAL.stad[0]);for(let k=0;k<5;k++){const a=k*1.2566+hash(c.seed,k)*.9,x=cos(a),y=sin(a);let r=c.rs*.6,r0=0,g=0;
+    const o=[],w=rgb(...PAL.stad[0]),vrij=typeof VRIJ==='undefined'?0:VRIJ[Object.keys(lmSpr).find(k=>lmSpr[k]===c.spr)]||0;for(let k=0;k<5;k++){const a=k*1.2566+hash(c.seed,k)*.9,x=cos(a),y=sin(a);let r=Math.max(c.rs*.6,vrij),r0=0,g=0;
       for(;r<c.rs*1.25-.3;r+=.25){const X=c.x+x*r,Y=c.y+y*r,ok=alb(X,Y)===w&&!cities.some(d=>d!==c&&Math.hypot(d.x-X,d.y-Y)<d.rs*.6),h=ground(X,Y);if(!r0){if(ok){r0=r;g=h}}else if(!ok||Math.abs(h-g)>.45)break;g=h}
       if(r0&&r-r0>1.8)o.push({x:c.x,y:c.y,dx:x,dy:y,r0,l:r-.25-r0,n:Math.max(2,Math.round((r-r0)*.85)),v:1.15+hash(c.seed+9,k)*.5,s:c.seed*5+k})}
     return o}

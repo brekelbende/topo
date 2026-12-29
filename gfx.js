@@ -550,7 +550,7 @@ const GFX=(()=>{
     effs();const oc=h1.slice();for(const c of cities){if(fx.model&&has3D&&MODELS[nameOf(c.spr)]||fx.city&&has3D&&!nameOf(c.spr))continue;const R=c.cap?2:1;for(let y=-R;y<=R;y++)for(let x=-R;x<=R;x++){const i=(c.y+MG+y|0)*FW+(c.x+MG+x|0);oc[i]+=c.cap?4:2.6}}
     for(const m of CT_||[])if(m.va){gl.deleteVertexArray(m.va);gl.deleteBuffer(m.bf)}CT_=null;treesOff(); // andere kaart: gebouwen en bomen opnieuw
     if(fx.city&&has3D){CT_=[];const land=(x,y)=>{const X=(x+MG)*2|0,Y=(y+MG)*2|0;return X>1&&Y>1&&X<MW-1&&Y<MH-1&&(w.alb[Y*MW+X]>>>24)>200};
-      for(const c of cities){const b=meshBuilder(),nm=nameOf(c.spr);cityMesh(b,c,nm?c.spr.uw*.5+.7:0,land,ground,(x,y,z)=>{const i=(y+MG|0)*FW+(x+MG|0);oc[i]=Math.max(oc[i],h1[i]+z*.9)});const m=b.done();if(m.n)CT_.push(Object.assign(upload(m),{c,lm:!!nm}))}}
+      for(const c of cities){const b=meshBuilder(),nm=nameOf(c.spr);cityMesh(b,c,nm?Math.max(VRIJ[nm]||0,c.spr.uw*.5+.7):0,land,ground,(x,y,z)=>{const i=(y+MG|0)*FW+(x+MG|0);oc[i]=Math.max(oc[i],h1[i]+z*.9)});const m=b.done();if(m.n)CT_.push(Object.assign(upload(m),{c,lm:!!nm}))}}
     const sh=new Float32Array(n*2);for(let y=0;y<FH;y++){let c=-9,d=0;for(let x=1;x<FW;x++){const i=y*FW+x,p=oc[i-1];if(p>=c){c=p;d=0}c-=SL;d++;sh[i*2]=Math.max(c,-9);sh[i*2+1]=Math.min(d,60)}}
     // maxima per blok van 8 (R) en 32 (G) eenheden incl. buren: daarboven mag een straal in één keer doorspringen
     const mw=Math.ceil(FW/8),mh=Math.ceil(FH/8),m1=new Float32Array(mw*mh),mx=new Float32Array(mw*mh*2);
@@ -642,10 +642,11 @@ const GFX=(()=>{
   }
   function treesOff(){for(const c of TR.values())for(const e of c)if(e){gl.deleteVertexArray(e.va);gl.deleteBuffer(e.bf)}TR.clear()}
   const TC=16; // bomen per vak van 16x16 eenheden, gemaakt zodra de heli in de buurt komt
-  function chunk(I,J){const w=W0,o=[[],[],[]];
+  function chunk(I,J){const w=W0,o=[[],[],[]],lm=fx.model?cities.filter(c=>{const v=VRIJ[nameOf(c.spr)];return v&&Math.abs(c.x+MG-(I+.5)*TC)<TC/2+v&&Math.abs(c.y+MG-(J+.5)*TC)<TC/2+v}):[]; // lm: landmarks in de buurt, daar groeit geen bos doorheen
+
     for(let y=J*TC;y<(J+1)*TC;y++)for(let x=I*TC;x<(I+1)*TC;x++){if(x<2||y<2||x>=FW-2||y>=FH-2)continue;const i=y*FW+x,k=w.lc[i],hb=w.hb[i];if(k===255||hb>.6)continue;
       const bos=k===LOOF||k===NAALD,n=bos?2:1,kans=bos?.78:k===VOOR?.20:k===MED?.22:k===WEI?.035:k===HEI?.05:k===AKK?.012:k===TOEN||k===MOER?.03:0;if(!kans)continue;
-      for(let q=0;q<n;q++){if(hash(x*3+q,y*5+q*7)>kans)continue;const X=x+hash(x+q*31,y+977),Y=y+hash(x+555,y+q*17),A=w.alb[(Y*2|0)*MW+(X*2|0)];if((A>>>24)<200)continue;
+      for(let q=0;q<n;q++){if(hash(x*3+q,y*5+q*7)>kans)continue;const X=x+hash(x+q*31,y+977),Y=y+hash(x+555,y+q*17),A=w.alb[(Y*2|0)*MW+(X*2|0)];if((A>>>24)<200||lm.some(c=>Math.hypot(c.x+MG-X,c.y+MG-Y)<VRIJ[nameOf(c.spr)]))continue;
         const r=hash(x+q*7,y+331),t=k===NAALD||(bos&&hb>.3&&r>.4)?1:k===HEI||k===MED&&r>.4?2:0,gr=[A&255,A>>8&255,A>>16&255],f=.92+r*.45,c=bos||k===MED?gr:[70+r*40,120+r*30,48];
         o[t].push(X-MG,Y-MG,ground(X-MG,Y-MG)-.06,(t===2?.8:bos?.80:.68)*(.75+r*.6),r*6.28,c.map(v=>Math.min(255,v*f)))}}
     return o.map((a,t)=>{const n=a.length/6;if(!n)return null;const d=new ArrayBuffer(n*24),F_=new Float32Array(d),U=new Uint8Array(d);
