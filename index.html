@@ -295,6 +295,7 @@ button.b.school{color:#7dff8a;border-color:#7dff8a;background:#123a2e}
 <audio id="bgm" loop preload="auto"><source src="airwolf.ogg" type="audio/ogg"><source src="airwolf.m4a" type="audio/mp4"></audio>
 <script src="geo.js"></script>
 <script src="geo-ne.js"></script>
+<script src="geo-me.js"></script>
 <script src="models.js"></script>
 <script src="leven.js"></script>
 <script src="heli3d.js"></script>
@@ -365,6 +366,27 @@ const SETS={
  {id:'ne_gemengd',naam:'Alles door elkaar',cats:['land','stad','plaats','water','gebied']},
  {id:'ne_plus',naam:'Plus TOPO',cats:['plus'],namen:true},
  {id:'ne_gemengd_plus',naam:'Alles door elkaar + Plus TOPO',cats:['land','stad','plaats','water','gebied','plus']}
+  ]},
+ me:{geo:GEO_ME,titel:'MIDDEN-EUROPA', // werkblad Topo Midden-Europa; geometrie uit Natural Earth (geo-me.js)
+  col:{A:'#f4dc4e',B:'#b9b2cc',C:'#b08f98',D:'#f3cdb6',E:'#b3a565',F:'#bccb7c',G:'#9d95c4',H:'#f0a04a'},
+  ocol:Object.fromEntries(GEO_ME.other.map(o=>[o[0],'#f6eec6'])),
+  klein:[],vlak:['I'],tolBerg:40, // de Alpen zijn breed op dit werkblad: ook Innsbruck telt
+  raw:[
+['A','land','Duitsland'],['B','land','Polen'],['C','land','Tsjechië'],['D','land','Slowakije'],['E','land','Zwitserland'],['F','land','Oostenrijk'],['G','land','Hongarije'],['H','land','Slovenië'],
+['1','stad','Berlijn'],['2','stad','Warschau'],['3','stad','Praag'],['4','stad','Bratislava'],['5','stad','Bern'],['6','stad','Wenen'],['7','stad','Budapest'],
+['8','plaats','Hamburg'],['9','plaats','Keulen'],['10','plaats','München'],['11','plaats','Genève'],
+['a','water','Noordzee'],['b','water','Oostzee'],['c','water','Rijn'],['d','water','Donau'],['e','water','Rhône'],
+['I','gebied','Ruhrgebied'],
+['f','berg','Alpen'],
+['TI','plus','Tirol'],['EL','plus','Elbe'],['FF','plus','Frankfurt'],['BA','plus','Basel'],['IB','plus','Innsbruck'],['AW','plus','Auschwitz']
+  ],
+  niveaus:[
+ {id:'me_landen',naam:'Landen van Midden-Europa',cats:['land']},
+ {id:'me_steden',naam:'Hoofdsteden en steden',cats:['stad','plaats'],namen:true},
+ {id:'me_water',naam:'Wateren, gebied en gebergte',cats:['water','gebied','berg']},
+ {id:'me_gemengd',naam:'Alles door elkaar',cats:['land','stad','plaats','water','gebied','berg']},
+ {id:'me_plus',naam:'Plus TOPO',cats:['plus'],namen:true},
+ {id:'me_gemengd_plus',naam:'Alles door elkaar + Plus TOPO',cats:['land','stad','plaats','water','gebied','berg','plus']}
   ]}
 };
 // Gebergten per kaart, op code (let op: 'l' is op EU de Kaukasus en op WE de Ardennen; 'scand' = Scandinavisch hoogland, geen quiz-item).
@@ -381,14 +403,15 @@ const BERGEN={
  we:{m:{m:4800,w:30,s:.85,v:.14,p:[.6,.75,.9,1,.98,.85,.8,.75,.6,.4]}, // Alpen
      n:{m:3400,w:21,s:.8,v:.1,p:[.55,.8,1,.95,.7,.45]},               // Pyreneeën
      l:{m:700,w:20,s:.1,v:0,p:[.75,.9,1,.85],bos:1}},                 // Ardennen: glooiend, bebost
- ne:{scand:{m:2500,w:24,s:.5,v:.12,p:[.45,.6,.55,.5,.6,.8,1,.85]}}    // Scandinavisch hoogland (geen quiz-item op dit werkblad)
+ ne:{scand:{m:2500,w:24,s:.5,v:.12,p:[.45,.6,.55,.5,.6,.8,1,.85]}},   // Scandinavisch hoogland (geen quiz-item op dit werkblad)
+ me:{f:{m:4800,w:40,s:.85,v:.14,p:[.6,.8,1,.98,.9,.85,.8,.75,.6,.4]}}  // Alpen
 };
 const mU=m=>(HMAXU-1.5)*Math.pow(m/5600,.75);             // meters -> hoogte-eenheden (5600 m = bijna de max)
 const SNEEUW_M=lat=>clamp(2950-(lat-43)*80,700,3400);     // sneeuwgrens in meters: in Scandinavië veel lager dan in de Pyreneeën
 // Kaartprojectie: equidistante kegel, gefit op de steden in geo.js (afwijking < 0,5 graad). [x0,y0,a,b,n,lon0]:
 // x = x0+(a+b*lat)*sin(n*(lon-lon0)), y = y0+(a+b*lat)*cos(n*(lon-lon0)). Nodig voor klimaat en streken hieronder.
 const PROJ={eu:[509.6,-502.9,2092,-21.254,.7549,18.02],we:[519.6,-2223.1,5924.6,-60.62,.7728,3],
- ne:[541.7,-684.4,3350.37,-36.278,.8813,10]}; // ne: exact de projectie waarmee geo-ne.js gemaakt is
+ ne:[541.7,-684.4,3350.37,-36.278,.8813,10],me:[500,-3395.7,7911.45,-81,.7711,14.3]}; // ne en me: exact de projectie waarmee geo-ne.js en geo-me.js gemaakt zijn
 // Streken: grove, handgemaakte landschapsregio's als ellips [soort, lengte, breedte, straal O-W, straal N-Z] in graden; latere regels winnen.
 // a akkers · e weiden · p polder · b loofbos · n naaldbos · d droog · s steppe · h heide · t toendra · m moeras · w woestijn · z zandkust · k rotskust
 const STREKEN=[
@@ -408,7 +431,7 @@ const STREKEN=[
 ];
 // Domtoren (thuis): staat op elke kaart. Utrecht zit niet in de stedenlijsten; de positie is berekend met een
 // kleinste-kwadratenfit van lengte/breedte op de steden die wel in geo.js staan (afwijking < 0,4 eenheid). r = landingsstraal.
-const DOM={eu:{p:[342.6,467.6],r:9},we:{p:[598.8,542.6],r:16},ne:{p:[432.2,772.1],r:11}},DOM_SEC=10,DOM_PTS=50; // ne: Utrecht direct geprojecteerd
+const DOM={eu:{p:[342.6,467.6],r:9},we:{p:[598.8,542.6],r:16},ne:{p:[432.2,772.1],r:11},me:{p:[45.1,268.3],r:20}},DOM_SEC=10,DOM_PTS=50; // ne, me: Utrecht direct geprojecteerd
 const store={get(k,d){try{const v=localStorage.getItem('chopper-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('chopper-'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const COLS=[['ROOD','#e2473a'],['ORANJE','#f08a24'],['GEEL','#f2c230'],['GROEN','#3fae4a'],['BLAUW','#2f7fe0'],['PAARS','#8a4fd0'],['ROZE','#ff5fb0'],['ZWART','#3a3f4a']];
@@ -427,8 +450,8 @@ function parsePts(d){ // "Mx,yLx,y…" -> lijst van polylines
 function interp(pts,step){const out=[];for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const L=Math.hypot(b[0]-a[0],b[1]-a[1]);const n=Math.max(1,Math.round(L/step));for(let k=0;k<n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}out.push(pts[pts.length-1]);return out}
 function useSet(k){
   SETK=k;CFG=SETS[k];GEO=CFG.geo;W=GEO.W;H=GEO.H;
-  GEO.regions=GEO.regions||{};GEO.rlabels=GEO.rlabels||{};GEO.rborders=GEO.rborders||[];
-  const kindOf=(code,cat)=>{if(cat==='land')return'land';if(cat==='berg')return'berg';if(cat==='water')return GEO.rivers[code]?'river':'sea';if(GEO.cities[code])return'stad';if(GEO.regions[code])return'gebied';return cat};
+  GEO.regions=GEO.regions||{};GEO.rlabels=GEO.rlabels||{};GEO.rborders=GEO.rborders||[];GEO.leeg=GEO.leeg||[]; // leeg: punten in zeeën die niet op het werkblad staan
+  const kindOf=(code,cat)=>{if(cat==='land')return'land';if(cat==='berg')return'berg';if(cat==='water')return GEO.rivers[code]?'river':'sea';if(GEO.cities[code])return'stad';if(GEO.regions[code])return'gebied';if(GEO.rivers[code])return'river';return cat};
   ITEMS=CFG.raw.map(([code,cat,name])=>({code,cat,name,id:cat+code,kind:kindOf(code,cat)}));
   BY={};ITEMS.forEach(i=>BY[i.id]=i);
   ctyP={};for(const c in GEO.quiz)ctyP[c]=new Path2D(GEO.quiz[c]);
@@ -457,7 +480,7 @@ function identify(x,y,cands){ // wat ligt hier? (voor de "Dit is …"-feedback)
   if(best)return best;
   if(onLand(x,y)){const o=landAt(x,y,cands);return o.length?o[0]:null}
   let s=null;bd=1e9;for(const it of cands){if(it.kind!=='sea')continue;const d=distTo(it,x,y);if(d<bd){bd=d;s=it}}
-  return s;
+  return dmin(GEO.leeg,x,y)<bd?null:s;
 }
 function isHit(it,x,y){
   if(it.kind==='land'){ // vergevingsgezind: ook goed als je net over de grens staat, en ruimer bij kleine landen
@@ -466,8 +489,8 @@ function isHit(it,x,y){
     const l=GEO.labels[it.code];return CFG.klein.includes(it.code)&&Math.hypot(l[0]-x,l[1]-y)<12;
   }
   if(it.kind==='gebied')return inPath(regP[it.code],x,y);
-  if(it.kind==='sea'){if(onLand(x,y))return false;let bd=1e9,s=null;ITEMS.forEach(i=>{if(i.kind!=='sea')return;const d=distTo(i,x,y);if(d<bd){bd=d;s=i}});return s===it}
-  return distTo(it,x,y)<=TOL[it.kind]*1.25;
+  if(it.kind==='sea'){if(onLand(x,y))return false;let bd=1e9,s=null;ITEMS.forEach(i=>{if(i.kind!=='sea')return;const d=distTo(i,x,y);if(d<bd){bd=d;s=i}});return s===it&&dmin(GEO.leeg,x,y)>=bd}
+  return distTo(it,x,y)<=(it.kind==='berg'&&CFG.tolBerg||TOL[it.kind])*1.25;
 }
 function centerOf(it){
   if(it.kind==='land')return GEO.labels[it.code];if(it.kind==='gebied')return GEO.rlabels[it.code];if(it.kind==='stad')return GEO.cities[it.code];
@@ -1148,7 +1171,7 @@ function kiesItem(ok){ // volgende uit de zak; die is gevuld door slim herhalen,
   return game.bag.splice(Math.max(0,k),1)[0];
 }
 function nextMission(){
-  if(!game.pool){game.pool=ITEMS.filter(i=>game.niveau.cats.includes(i.cat));
+  if(!game.pool){game.pool=ITEMS.filter(i=>game.niveau.cats.includes(i.cat)&&!(game.mode==='missie'&&ernst(i))); // geen pakketjes naar Auschwitz
     if(game.mode==='missie'&&game.pool.length<4)game.pool=game.pool.concat(ITEMS.filter(i=>i.cat==='stad'))} // te weinig plekken om tussen te vliegen: hoofdsteden erbij
   let it;
   if(game.mode==='missie'){
@@ -1183,8 +1206,8 @@ function judge(){
     else if(g){game.vracht=false;game.score+=50;sub+=' · +50 BEZORGD';P.mis++;extra=ligging(g.van,g.naar)}
     P.reeks=Math.max(P.reeks,game.streak);
     game.land.wacht=toonWeet(it.name+it.kind,weetVan(it),extra);
-    banner(home?welkom:g?g.fase?'BEZORGD!':'OPGEHAALD!':['GOED ZO!','TOP!','RAAK!','KLOPT!'][Math.random()*4|0],it.name.toUpperCase()+' · '+sub+(thuis?' · '+thuis:''),'good',home?2.2:1.5);sfx('good');flash=.5;
-    confetti();
+    banner(ernst(it)?'GEVONDEN':home?welkom:g?g.fase?'BEZORGD!':'OPGEHAALD!':['GOED ZO!','TOP!','RAAK!','KLOPT!'][Math.random()*4|0],it.name.toUpperCase()+' · '+sub+(thuis?' · '+thuis:''),'good',home?2.2:1.5);sfx('good');flash=.5;
+    if(!ernst(it))confetti();
     game.land.next=true;
   }else if(home){ // thuis geland maar niet het doel: geen fout, de opdracht blijft staan
     banner(welkom,(thuis?thuis+' · ':'')+'ZOEK '+it.name.toUpperCase()+'!','info',2.4);sfx('home');if(thuis){confetti();game.land.wacht=toonWeet('Dom',WEETJES.Dom)}

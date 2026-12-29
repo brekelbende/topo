@@ -77,7 +77,7 @@ function lees(t){if(!kanLezen)return;try{speechSynthesis.cancel();const u=stem=n
 function leesStop(){stem=null;if(kanLezen)try{speechSynthesis.cancel()}catch(e){}}
 function toonWeet(sleutel,tekst,extra){ // geeft terug hoe lang de heli blijft staan (seconden); LANDEN = meteen verder
   if(!tekst)return 1.2;const n=P.wt[sleutel]=(P.wt[sleutel]||0)+1;bewaar();
-  const e=$('weet');e.innerHTML='<small>WEETJE</small>'+(extra?'<em>'+extra+'</em>':'')+'<p>'+tekst+'</p><i>'+(pad.use?pad.L[0]:isTouch?'TIK':'SPATIE')+' = VERDER</i>';e.hidden=false;
+  const e=$('weet');e.innerHTML='<small>'+(/^Auschwitz/.test(sleutel)?'OM NOOIT TE VERGETEN':'WEETJE')+'</small>'+(extra?'<em>'+extra+'</em>':'')+'<p>'+tekst+'</p><i>'+(pad.use?pad.L[0]:isTouch?'TIK':'SPATIE')+' = VERDER</i>';e.hidden=false;
   if(P.lees&&!muted)lees((extra?extra.toLowerCase()+' ':'')+tekst);
   return n>2&&!extra?2.4:Math.min(8,1.8+(tekst.length+(extra?extra.length:0))/15); // al vaker gezien: korter
 }
@@ -85,10 +85,11 @@ const weetWeg=()=>{$('weet').hidden=true;leesStop()};
 
 /* ---------- vrachtmissies: ophalen in A, bezorgen in B ---------- */
 const VRACHT=['HET PAKKET','DE KOFFER','DE VOETBAL','DE TAART','DE KNUFFELBEER','DE GITAAR','DE POSTZAK','DE PLANT','HET BOEK','DE FIETS'];
-const deNaam=it=>{const n=it.name.toUpperCase();if(/^HET /.test(n))return n;if(['Verenigd Koninkrijk','Oeralgebergte','Ruhrgebied'].includes(it.name))return'HET '+n;return it.cat==='water'||it.kind==='berg'||it.name==='Noordkaap'?'DE '+n:n};
+const ernst=it=>it.name==='Auschwitz'; // herdenkingsplek: geen confetti, geen pakketjes
+const deNaam=it=>{const n=it.name.toUpperCase();if(/^HET /.test(n))return n;if(['Verenigd Koninkrijk','Oeralgebergte','Ruhrgebied'].includes(it.name))return'HET '+n;return it.cat==='water'||it.kind==='river'||it.kind==='berg'||it.name==='Noordkaap'?'DE '+n:n};
 function lonLat([x,y]){const[PX,PY,PA,PB,PN,PL]=PROJ[SETK],dx=x-PX,dy=y-PY;return[PL+Math.atan2(dx,dy)/PN*57.2958,(Math.hypot(dx,dy)-PA)/PB]} // omgekeerde kaartprojectie
 function ligging(a,b){ // "RIGA LIGT TEN OOSTEN VAN OSLO": windstreek van b, gezien vanuit a (niet bij zeeën en rivieren, die liggen overal)
-  if(a.cat==='water'||b.cat==='water')return'';const p=lonLat(centerOf(a)),q=lonLat(centerOf(b)),dx=(q[0]-p[0])*Math.cos((p[1]+q[1])/114.59),dy=q[1]-p[1];
+  if([a,b].some(i=>i.cat==='water'||i.kind==='river'))return'';const p=lonLat(centerOf(a)),q=lonLat(centerOf(b)),dx=(q[0]-p[0])*Math.cos((p[1]+q[1])/114.59),dy=q[1]-p[1];
   const w=['NOORDEN','NOORDOOSTEN','OOSTEN','ZUIDOOSTEN','ZUIDEN','ZUIDWESTEN','WESTEN','NOORDWESTEN'][(Math.round(Math.atan2(dx,dy)/(Math.PI/4))+8)%8];
   return deNaam(b)+(/^(Alpen|Pyreneeën|Ardennen)$/.test(b.name)?' LIGGEN':' LIGT')+' TEN '+w+' VAN '+deNaam(a)+'.';
 }

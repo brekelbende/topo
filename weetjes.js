@@ -25,6 +25,10 @@ const WEETJES={
  "Estland":"In Estland is een sport bedacht waarbij je met een schommel over de kop gaat.", // https://www.visitestonia.com/en/why-estonia/kiiking-a-wild-sport-invented-in-estonia
  "Letland":"In Letland dragen mensen bij het zomerfeest kransen van bloemen en bladeren.", // https://www.latvia.travel/en/summer-solstice-celebrations
  "Litouwen":"Aan de kust van Litouwen zoeken mensen na een storm naar barnsteen.", // https://www.etnocentras.lt/amber-hunting-on-the-coast-of-lithuania/
+ "Tsjechië":"Het suikerklontje is uitgevonden in Tsjechië.", // https://www.dacice.cz/introduction/world-primacy/
+ "Slowakije":"In een dorp in Slowakije zijn de houten huizen versierd met witte patronen.", // https://en.wikipedia.org/wiki/%C4%8Ci%C4%8Dmany
+ "Hongarije":"De Rubiks kubus is bedacht door een man uit Hongarije.", // https://lemelson.mit.edu/resources/erno-rubik
+ "Slovenië":"In grotten in Slovenië leeft een dier dat jaren zonder eten kan.", // https://www.postojnska-jama.eu/en/wonderland-stories/baby-dragons-secret-stories/
  "Schotland":"Het nationale dier van Schotland is een fabeldier: de eenhoorn.", // https://www.nts.org.uk/stories/the-unicorn-scotlands-national-animal
  "Engeland":"In Engeland zijn in 1863 de officiële regels van het voetbal opgeschreven.", // https://inside.fifa.com/news/london-s-football-history-laws-of-the-game-2902981
  "Noord-Ierland":"In Noord-Ierland staan duizenden stenen zuilen die door vulkanen zijn gemaakt.", // https://unesco.org.uk/our-sites/world-heritage-sites/giants-causeway-and-causeway-coast
@@ -48,6 +52,13 @@ const WEETJES={
  "Rome":"Midden in Rome ligt het kleinste land ter wereld: Vaticaanstad.", // https://classroom.ricksteves.com/videos/the-vatican-city-a-tiny-country-with-a-billion-citizens
  "Athene":"Athene is genoemd naar Athena, een godin uit oude Griekse verhalen.", // https://greekreporter.com/2026/06/14/athens-name-greece/
  "Luxemburg|stad":"Onder de stad Luxemburg liggen kilometers lange geheimzinnige gangen.", // https://www.luxembourg-city.com/en/things-to-do/sights/underground
+ "Praag":"Op een heel oude klok in Praag luidt een skelet een bel.", // https://www.visitczechia.com/en-US/Things-to-Do/Places/Landmarks/Urban-architecture/c-prague-astronomical-clock
+ "Bratislava":"In Bratislava kijkt een bronzen man uit een put in de straat.", // https://www.visitbratislava.com/sights-attractions/cumil-statue/
+ "Budapest":"In Budapest is een spoorlijn waar kinderen van 10 tot 14 jaar werken.", // https://www.budapest.com/en/news/all-aboard-the-worlds-longest-children-operated-railway
+ "Genève":"In Genève spuit een fontein het water 140 meter hoog.", // https://www.geneve.com/en/see-do/attractions/the-jet-deau
+ "Basel":"In Basel varen veerboten zonder motor: de stroom van de Rijn duwt ze.", // https://www.basel.com/en/attractions/ferries-1c2b0d1624
+ "Innsbruck":"In Innsbruck is een dakje met 2657 vergulde tegels van koper.", // https://www.innsbruck.info/en/sightseeing/i/golden-roof.html
+ "Auschwitz":"In kamp Auschwitz zijn in de Tweede Wereldoorlog heel veel mensen vermoord, vooral Joden. Nu herdenken we hen daar.", // https://www.auschwitz.org/en/press/basic-information-on-auschwitz/
  "Glasgow":"De metro van Glasgow rijdt steeds hetzelfde rondje.", // https://en.wikipedia.org/wiki/Glasgow_subway
  "Liverpool":"In Liverpool staan twee reusachtige koperen fabelvogels op een gebouw.", // https://en.wikipedia.org/wiki/Liver_Building
  "Antwerpen":"De dierentuin van Antwerpen ligt vlak naast het grote treinstation.", // https://en.wikipedia.org/wiki/Antwerp_Zoo
@@ -74,8 +85,9 @@ const WEETJES={
  "Middellandse Zee":"De Middellandse Zee heet zo omdat ze midden tussen het land ligt.", // https://www.etymonline.com/word/mediterranean
  "Zwarte Zee":"Diep in de Zwarte Zee ligt een scheepswrak van ongeveer 2400 jaar oud.", // https://www.npr.org/2018/10/23/659808976/oldest-intact-shipwreck-known-to-mankind-found-in-depths-of-black-sea
  "Rijn":"De Rijn begint hoog in de bergen van Zwitserland, bij een klein meer.", // https://en.wikipedia.org/wiki/Tomasee
- "Donau":"De Donau stroomt door vier hoofdsteden, zoals Wenen en Boedapest.", // https://worldatlas.com/articles/which-river-passes-through-most-national-capital-cities.html
+ "Donau":"De Donau stroomt door vier hoofdsteden, zoals Wenen en Budapest.", // https://worldatlas.com/articles/which-river-passes-through-most-national-capital-cities.html
  "Rhône":"De Rhône begint bij een gletsjer: een dikke rivier van ijs in de Alpen.", // https://science.nasa.gov/earth/earth-observatory/the-rhone-river-in-geneva-144296
+ "Elbe":"In Hamburg kun je door een tunnel onder de Elbe door lopen.", // https://www.hamburg.com/visitors/sights/architecture/old-elbe-tunnel-19380
  "Het Kanaal":"Onder de bodem van Het Kanaal rijden treinen van Frankrijk naar Engeland.", // https://www.leshuttle.com/nl-nl/ontdekken/waarom-leshuttle/bouwen/de-kanaal-tunnel
  "Theems":"In de Theems leven zeehonden en zelfs zeepaardjes.", // https://nhm.ac.uk/discover/news/2021/november/sharks-seahorses-and-seals-found-in-river-thames-first-health-check.html
  "Schelde":"In de Schelde merk je eb en vloed tot in Gent, ver van de zee.", // https://publicaties.vlaanderen.be/view-file/9591
@@ -88,6 +100,7 @@ const WEETJES={
  "Kaukasus":"In de Kaukasus spreken mensen tientallen verschillende talen.", // https://mg.co.za/article/2007-04-11-russian-mountains-cradle-hoard-of-ancient-languages
  "Ardennen":"In de Ardennen verdwijnt de rivier de Lesse onder de grond, in een grot.", // https://en.wikipedia.org/wiki/Lesse
  "Ruhrgebied":"In het Ruhrgebied kun je duiken in een oude gastank vol water.", // https://www.ruhr-tourismus.de/en/poi/landschaftspark-duisburg-nord/
+ "Tirol":"In Tirol staat een reus met een waterval uit zijn mond.", // https://www.austria.info/nl-nl/bestemmingen/swarovski-kristalwerelden/
  "Vlaanderen":"Op de gele vlag van Vlaanderen staat een zwarte leeuw.", // https://en.wikipedia.org/wiki/Flemish_flag
  "Wallonië":"Op de gele vlag van Wallonië staat een rode haan.", // https://en.wikipedia.org/wiki/Flag_of_Wallonia
  "Normandië":"Normandië is genoemd naar de Noormannen: de Vikingen uit het noorden.", // https://en.normandie-tourisme.fr/the-normans-a-millennium-of-history/
